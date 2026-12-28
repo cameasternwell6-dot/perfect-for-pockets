@@ -2,7 +2,7 @@
   const EMAIL_ENDPOINT = "https://api.web3forms.com/submit";
   const ACCESS_KEY = "08d1ef29-cdf7-4c88-85df-bec26b78b429";
   // Paste the deployed Google Apps Script web app URL here to also save entries to Google Sheets.
-  const SHEET_ENDPOINT = "";
+  const SHEET_ENDPOINT = "https://script.google.com/macros/s/AKfycbyn3W7MvKkTw1nIYkfUYZg2nWvAtuHUimMLQABW_w8P0TkigcXJ5C1RYK6KFBreAF8baw/exec";
 
   function makeId() {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
