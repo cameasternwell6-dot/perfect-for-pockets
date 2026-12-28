@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Mono Red Coral · Perfect for Pockets</title>
   <link rel="icon" href="../logo/pockets-woven-logo.png">
-  <link rel="stylesheet" href="../styles.css?v=20261229">
+  <link rel="stylesheet" href="../styles.css?v=20261229c">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -132,6 +132,30 @@
     </section>
   </main>
   <footer class="site-foot">
+    <section class="release-signup" aria-labelledby="release-signup-title">
+      <div class="release-signup-copy">
+        <p class="release-eyebrow">Perfect for Pockets</p>
+        <h2 id="release-signup-title">Get new release updates</h2>
+        <p>Hear when new Perfect for Pockets books come out.</p>
+      </div>
+      <div class="release-signup-control">
+        <form class="release-form" data-release-form>
+          <label for="release-name">First name</label>
+          <label for="release-email">Email</label>
+          <input id="release-name" name="name" type="text" maxlength="60" autocomplete="given-name" placeholder="Your first name" required>
+          <input id="release-email" name="email" type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email address" required>
+          <div class="entry-honeypot" aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off" data-entry-honey></label></div>
+          <button class="btn" type="submit">Submit</button>
+          <p class="release-note">By submitting, you agree to receive emails about new book releases.</p>
+        </form>
+        <div class="release-success" data-release-success hidden tabindex="-1" role="status">
+          <span class="entry-tick" aria-hidden="true">✓</span>
+          <h3>You're on the list!</h3>
+          <p>Thank you. We'll let you know when new Perfect for Pockets books come out.</p>
+        </div>
+        <p class="release-status" data-release-status role="status" aria-live="polite"></p>
+      </div>
+    </section>
     <a href="../index.html"><img src="../logo/pockets-woven-logo.png" alt="Perfect for Pockets" width="924" height="641"></a>
     <p>Only your pockets should be puzzled. Pocket-sized puzzle books.</p>
     <div class="foot-links">
@@ -144,6 +168,6 @@
   </footer>
   <script src="../puzzle.js"></script>
   <script src="../site.js"></script>
-  <script src="../entry-forms.js?v=20261229b"></script>
+  <script src="../entry-forms.js?v=20261229c"></script>
 </body>
 </html>

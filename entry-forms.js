@@ -33,7 +33,8 @@
     const status = options.status;
     const nameInput = form.elements.namedItem("name");
     const emailInput = form.elements.namedItem("email");
-    const newsInput = form.elements.namedItem("updates");
+    const newsInput = form.elements.namedItem("updates")
+      || (options.optIn === true ? { checked: true, disabled: false } : null);
     const honey = form.querySelector("[data-entry-honey]");
     const button = form.querySelector('button[type="submit"]');
     const originalLabel = button.textContent;
@@ -244,6 +245,34 @@
     }
   }
 
+  function setupReleaseUpdates() {
+    document.querySelectorAll("[data-release-form]").forEach((form) => {
+      const section = form.closest(".release-signup");
+      const done = section.querySelector("[data-release-success]");
+      const status = section.querySelector("[data-release-status]");
+      attach({
+        form: form,
+        status: status,
+        optIn: true,
+        meta: function () {
+          return {
+            puzzle: "",
+            source: "footer: " + location.pathname,
+            request: "New Release Updates Sign-up",
+            subject: "New Release Updates Sign-up"
+          };
+        },
+        success: function () {
+          form.reset();
+          form.hidden = true;
+          done.hidden = false;
+          done.focus({ preventScroll: true });
+        }
+      });
+    });
+  }
+
   window.PFPEntries = { attach: attach, trapFocus: trapFocus };
   setupEnquiries();
+  setupReleaseUpdates();
 })();

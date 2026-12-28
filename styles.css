@@ -1334,3 +1334,194 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .entry-success { animation: none; }
 }
+
+/* Footer new release updates */
+.site-foot .release-signup {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  display: grid;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  gap: 32px 56px;
+  align-items: center;
+  width: 100%;
+  max-width: 1180px;
+  min-width: 0;
+  margin: 16px auto 16px;
+  padding: 40px 44px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.site-foot .release-eyebrow {
+  margin: 0 0 10px;
+  font-size: 11px;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.site-foot .release-signup h2,
+.site-foot .release-success h3 {
+  margin: 0 0 12px;
+  font-family: var(--serif);
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.site-foot .release-signup-copy > p:last-child,
+.site-foot .release-success p {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+}
+.release-signup-control, .release-signup-copy { min-width: 0; }
+.release-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) auto;
+  grid-template-areas:
+    "namelabel emaillabel submit"
+    "name email submit"
+    "note note note";
+  column-gap: 12px;
+  row-gap: 6px;
+  margin: 0;
+  position: relative;
+}
+.release-form[hidden], .release-signup [hidden] { display: none !important; }
+.release-form > label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.release-form > label[for="release-name"] { grid-area: namelabel; }
+.release-form > label[for="release-email"] { grid-area: emaillabel; }
+.release-form > input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #aaa69e;
+  border-radius: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 16px;
+}
+.release-form #release-name { grid-area: name; }
+.release-form #release-email { grid-area: email; }
+.release-form > input::placeholder { color: #777; opacity: 1; }
+.release-form > input:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  border-color: var(--ink);
+}
+.release-form > .btn {
+  grid-area: submit;
+  align-self: end;
+  min-height: 48px;
+  padding: 10px 22px;
+  letter-spacing: .1em;
+  white-space: nowrap;
+}
+.release-form .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.release-form :disabled { opacity: .65; cursor: wait; }
+.site-foot .release-note {
+  grid-area: note;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.release-note a { text-underline-offset: 3px; color: var(--text); }
+.site-foot .release-status:empty { display: none; }
+.site-foot .release-status {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 2px solid var(--ink);
+  background: var(--white);
+  color: var(--text);
+  font-size: 13px;
+}
+.release-success { outline: none; animation: entry-arrive .28s ease-out; }
+.release-success .entry-tick { width: 40px; height: 40px; margin-bottom: 12px; font-size: 18px; }
+.foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  min-width: 40px;
+}
+.foot-links { gap: 0 18px; }
+
+@media (max-width: 1260px) {
+  .site-foot .release-signup { grid-template-columns: minmax(0, 1fr); gap: 24px; padding: 32px; }
+}
+@media (max-width: 560px) {
+  .site-foot .release-signup { margin: 0 0 12px; padding: 26px 18px; gap: 22px; }
+  .site-foot .release-signup h2,
+  .site-foot .release-success h3 { font-size: 36px; }
+  .release-form {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "namelabel"
+      "name"
+      "emaillabel"
+      "email"
+      "submit"
+      "note";
+  }
+  .release-form > label[for="release-email"] { margin-top: 10px; }
+  .release-form > .btn { width: 100%; margin-top: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .release-success { animation: none; }
+}
+
+/* Accessible touch targets */
+.marquee-cover { width: 40px; height: 60px; }
+.filter, .tab, .scale-picks button, .quiz-picks button { min-height: 40px; min-width: 40px; }
+.qr-strip { min-height: 40px; padding-top: 11px; padding-bottom: 10px; }
+.crumb { align-items: center; row-gap: 0; margin-bottom: 18px; }
+.crumb a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-color: #cfcfcf;
+  text-underline-offset: 4px;
+}
+.switcher { flex-wrap: wrap; min-width: 0; }
+.mast nav { align-items: center; }
+.mast nav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding-bottom: 0;
+}
+.wordle-keys { max-width: 580px; margin-left: auto; margin-right: auto; }
+.wordle-key-row button { flex: 1 1 0; min-width: 0; padding-left: 0; padding-right: 0; }
+.wordle-key-row button[data-key="ENTER"],
+.wordle-key-row button[data-key="BACK"] { flex-grow: 1.5; }
+
+@media (max-width: 860px) {
+  .mast { row-gap: 6px; }
+  .mast nav { gap: 0 10px; padding-left: 8px; padding-right: 8px; }
+  .brand img { width: 88px; }
+  .game-panel { padding: 18px 10px; }
+  .wordle-key-row { gap: 3px; }
+  .wordle-key-row button { height: 44px; }
+}
+
+.standalone-link,
+.review-note a,
+.prose a[href^="https://www.amazon.com.au/dp/"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  min-width: 40px;
+}
