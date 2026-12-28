@@ -118,7 +118,7 @@
       clues: [
         { num: 1, dir: "across", row: 0, col: 0, answer: "PUNK", text: "Side B guitar music, loud and fast" },
         { num: 2, dir: "down", row: 0, col: 3, answer: "KITE", text: "Four-letter flyer you might spot at the beach" },
-        { num: 3, dir: "across", row: 2, col: 0, answer: "SKATE", text: "Tony Hawk's sport, and a soundtrack mood" }
+        { num: 3, dir: "across", row: 2, col: 0, answer: "SKATE", text: "Board sport behind those noughties game soundtracks" }
       ]
     },
     {
@@ -128,7 +128,7 @@
       clues: [
         { num: 1, dir: "across", row: 0, col: 0, answer: "BEATS", text: "Hip-hop rhythm, in the plural" },
         { num: 2, dir: "down", row: 1, col: 0, answer: "WALK", text: "What a cassette does when the mixtape is rolling" },
-        { num: 3, dir: "down", row: 0, col: 4, answer: "SKATE", text: "Sport behind those Tony Hawk game soundtracks" }
+        { num: 3, dir: "down", row: 0, col: 4, answer: "SKATE", text: "Sport behind the classic skate-game soundtracks" }
       ]
     },
     {
@@ -156,7 +156,7 @@
       cols: 5,
       solution: ["RADIO", "A###N", "PUNK#", "S####"],
       clues: [
-        { num: 1, dir: "across", row: 0, col: 0, answer: "RADIO", text: "Where 90s hits lived before the aux cord" },
+        { num: 1, dir: "across", row: 0, col: 0, answer: "RADIO", text: "Where nineties hits lived before the aux cord" },
         { num: 2, dir: "down", row: 0, col: 0, answer: "RAPS", text: "What a golden-era MC does on the mic" },
         { num: 3, dir: "across", row: 2, col: 0, answer: "PUNK", text: "Three-chord Side B energy" }
       ]
