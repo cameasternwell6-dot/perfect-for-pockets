@@ -1,0 +1,587 @@
+(function () {
+  const ANSWERS = ["BEACH", "SHACK", "PAGES", "CLUES", "HINTS", "SOLVE", "BOOKS", "PRINT", "COVER", "SHELF", "MUSIC", "DISCO", "TRACK", "VINYL", "CHORD", "LYRIC", "BEATS", "REMIX", "NOTES", "GRIDS", "PAPER", "READS", "STORY", "WAVES", "CORAL", "GRAIN", "SWIRL", "OCEAN", "BRAIN", "GUESS", "LOGIC", "QUEST", "SCORE", "MATCH", "LIGHT", "DREAM", "SMILE", "HAPPY", "POEMS", "SKATE", "RADIO", "TEMPO", "ALBUM", "SONGS", "TUNES", "HOOKS", "RIFFS", "INKED", "WRITE", "DRAWN"];
+  const EXTRA = ["ABOUT", "ABOVE", "ADMIT", "AFTER", "AGAIN", "AGENT", "AGREE", "AHEAD", "ALARM", "ALERT", "ALIVE", "ALLOW", "ALONE", "ALONG", "ANGEL", "ANGER", "ANGLE", "ANGRY", "APPLE", "ARENA", "AUDIO", "AVOID", "AWARD", "AWARE", "BEACH", "BEGIN", "BEING", "BELOW", "BLACK", "BLAME", "BLOCK", "BLOOD", "BOARD", "BRAIN", "BRAND", "BREAD", "BREAK", "BRING", "BROWN", "BUILD", "CARRY", "CATCH", "CAUSE", "CHAIN", "CHAIR", "CHASE", "CHEAP", "CHECK", "CHEST", "CHILD", "CHOIR", "CLAIM", "CLASS", "CLEAN", "CLEAR", "CLICK", "CLOCK", "CLOSE", "CLOUD", "COACH", "COAST", "COUNT", "COURT", "COVER", "CRAFT", "CRASH", "CREAM", "CRIME", "CROSS", "CROWD", "CROWN", "DANCE", "DEATH", "DREAM", "DRESS", "DRINK", "DRIVE", "EARLY", "EARTH", "EIGHT", "EMPTY", "ENJOY", "ENTER", "EQUAL", "ERROR", "EVENT", "EVERY", "EXACT", "EXIST", "EXTRA", "FAITH", "FALSE", "FAULT", "FIELD", "FIGHT", "FINAL", "FIRST", "FLASH", "FLOOR", "FOCUS", "FORCE", "FOUND", "FRAME", "FRESH", "FRONT", "FRUIT", "FUNNY", "GIANT", "GIVEN", "GLASS", "GOING", "GRACE", "GRADE", "GRAND", "GRANT", "GRASS", "GREAT", "GREEN", "GROUP", "GUARD", "GUESS", "GUEST", "GUIDE", "HAPPY", "HEART", "HEAVY", "HORSE", "HOTEL", "HOUSE", "HUMAN", "IDEAL", "IMAGE", "INDEX", "INNER", "INPUT", "ISSUE", "JOINT", "JUDGE", "KNOWN", "LABEL", "LARGE", "LASER", "LATER", "LAUGH", "LAYER", "LEARN", "LEAST", "LEAVE", "LEGAL", "LEVEL", "LIGHT", "LIMIT", "LOCAL", "LOGIC", "LUCKY", "LUNCH", "MAGIC", "MAJOR", "MARCH", "MATCH", "MAYBE", "MEDIA", "METAL", "MIGHT", "MINOR", "MIXED", "MODEL", "MONEY", "MONTH", "MORAL", "MOTOR", "MOUNT", "MOUSE", "MOUTH", "MOVIE", "MUSIC", "NEVER", "NIGHT", "NOISE", "NORTH", "NOVEL", "NURSE", "OCEAN", "OFFER", "OFTEN", "ORDER", "OTHER", "PAINT", "PANEL", "PAPER", "PARTY", "PEACE", "PHONE", "PHOTO", "PIECE", "PILOT", "PITCH", "PLACE", "PLAIN", "PLANE", "PLANT", "PLATE", "POINT", "POUND", "POWER", "PRESS", "PRICE", "PRIDE", "PRIME", "PRINT", "PRIZE", "PROOF", "PROUD", "PROVE", "QUEEN", "QUICK", "QUIET", "QUITE", "RADIO", "RAISE", "RANGE", "RAPID", "REACH", "READY", "RIGHT", "RIVER", "ROUGH", "ROUND", "ROUTE", "ROYAL", "SCALE", "SCENE", "SCOPE", "SCORE", "SENSE", "SERVE", "SEVEN", "SHAPE", "SHARE", "SHARP", "SHEET", "SHELF", "SHELL", "SHIFT", "SHINE", "SHIRT", "SHOCK", "SHORT", "SIGHT", "SINCE", "SKILL", "SLEEP", "SLIDE", "SMALL", "SMART", "SMILE", "SMOKE", "SOLID", "SOLVE", "SORRY", "SOUND", "SOUTH", "SPACE", "SPARE", "SPEAK", "SPEED", "SPEND", "SPENT", "SPLIT", "SPORT", "STAGE", "STAND", "START", "STATE", "STEAM", "STEEL", "STICK", "STILL", "STOCK", "STONE", "STORE", "STORM", "STORY", "STUDY", "STUFF", "STYLE", "SUGAR", "SWEET", "TABLE", "TASTE", "TEACH", "THANK", "THEME", "THERE", "THESE", "THICK", "THING", "THINK", "THIRD", "THOSE", "THREE", "THROW", "TIGHT", "TIMES", "TITLE", "TODAY", "TOPIC", "TOTAL", "TOUCH", "TOUGH", "TOWER", "TRACK", "TRADE", "TRAIN", "TREAT", "TREND", "TRIAL", "TRUCK", "TRULY", "TRUST", "TRUTH", "UNDER", "UNION", "UNTIL", "UPPER", "UPSET", "USUAL", "VALID", "VALUE", "VIDEO", "VISIT", "VITAL", "VOICE", "WASTE", "WATCH", "WATER", "WHEEL", "WHERE", "WHICH", "WHILE", "WHITE", "WHOLE", "WOMAN", "WOMEN", "WORLD", "WORRY", "WORSE", "WORST", "WORTH", "WOULD", "WRITE", "WRONG", "WROTE", "YIELD", "YOUNG", "YOUTH", "SHACK", "PAGES", "CLUES", "HINTS", "BOOKS", "DISCO", "VINYL", "CHORD", "LYRIC", "BEATS", "REMIX", "NOTES", "GRIDS", "READS", "WAVES", "CORAL", "GRAIN", "SWIRL", "QUEST", "POEMS", "SKATE", "TEMPO", "ALBUM", "SONGS", "TUNES", "HOOKS", "RIFFS", "INKED", "DRAWN", "DISCS", "CURVE", "LEASE", "ERASE", "THEME"];
+  const ALLOWED = new Set(ANSWERS.concat(EXTRA));
+
+  const CROSSWORDS = [
+    {
+      title: "Pocket Beats",
+      rows: ["BEATS", "EIGHT", "AGREE", "THEME", "STEEL"],
+      across: { 1: "Pulses in a song", 6: "One more than seven", 7: "Say yes", 8: "The tune a book can carry", 9: "Strong grey metal" },
+      down: { 1: "Pulses in a song", 2: "One more than seven", 3: "Say yes", 4: "The tune a book can carry", 5: "Strong grey metal" }
+    },
+    {
+      title: "Shelf Mix",
+      rows: ["DISCS", "INPUT", "SPARE", "CURVE", "STEEL"],
+      across: { 1: "Records on a shelf", 6: "What you type in", 7: "An extra copy", 8: "A bend in the line", 9: "Strong grey metal" },
+      down: { 1: "Records on a shelf", 2: "What you type in", 3: "An extra copy", 4: "A bend in the line", 5: "Strong grey metal" }
+    },
+    {
+      title: "Song Night",
+      rows: ["LEASE", "ERROR", "ARENA", "SONGS", "ERASE"],
+      across: { 1: "A rental agreement", 6: "A wrong answer", 7: "A big concert room", 8: "Tracks on a mixtape", 9: "Rub the pencil out" },
+      down: { 1: "A rental agreement", 2: "A wrong answer", 3: "A big concert room", 4: "Tracks on a mixtape", 5: "Rub the pencil out" }
+    }
+  ];
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.from((root || document).querySelectorAll(sel)); }
+  function todayKey() {
+    const d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function loadJSON(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+    catch (err) { return fallback; }
+  }
+  function saveJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
+
+  const progressKey = "pfp-play-progress";
+  function progress() {
+    const saved = loadJSON(progressKey, {});
+    if (saved.date !== todayKey()) return { date: todayKey(), wordle: false, crossword: false, sudoku: false };
+    return saved;
+  }
+  function markDone(game) {
+    const state = progress();
+    state[game] = true;
+    saveJSON(progressKey, state);
+    renderProgress();
+  }
+  function renderProgress() {
+    const state = progress();
+    let count = 0;
+    ["wordle", "crossword", "sudoku"].forEach((game) => {
+      const el = $('[data-progress-game="' + game + '"]');
+      if (!el) return;
+      el.classList.toggle("done", Boolean(state[game]));
+      if (state[game]) count += 1;
+    });
+    const label = $("[data-progress-count]");
+    if (label) label.textContent = count + " of 3 cracked today";
+  }
+
+  const modal = $("[data-draw]");
+  let lastGame = "Wordle";
+  function openDraw(game) {
+    lastGame = game;
+    if (!modal) return;
+    modal.hidden = false;
+    const saved = loadJSON("pfp-monthly-draw", null);
+    const form = $("[data-draw-form]", modal);
+    const done = $("[data-draw-done]", modal);
+    if (saved && saved.email) {
+      saved.game = game;
+      saveJSON("pfp-monthly-draw", saved);
+      form.hidden = true;
+      done.hidden = false;
+      $("[data-draw-confirm]", modal).textContent = "You're already in the draw on this device, " + saved.name + ".";
+      setMailto(saved.name, saved.email, game);
+    } else {
+      form.hidden = false;
+      done.hidden = true;
+    }
+    const name = $("[data-draw-name]", modal);
+    if (name && !form.hidden) name.focus();
+  }
+  function setMailto(name, email, game) {
+    const body = "Name: " + name + "\nEmail: " + email + "\nGame solved: " + game + "\nPlease enter me in the monthly book subscription draw.";
+    const link = $("[data-draw-mailto]", modal);
+    if (link) {
+      link.href = "mailto:cameronw353@mail.grokbot.com?subject=" + encodeURIComponent("Monthly Book Subscription Draw Entry") + "&body=" + encodeURIComponent(body);
+    }
+  }
+  if (modal) {
+    $("[data-draw-close]", modal).addEventListener("click", () => { modal.hidden = true; });
+    modal.addEventListener("click", (event) => { if (event.target === modal) modal.hidden = true; });
+    $("[data-draw-form]", modal).addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = $("[data-draw-name]", modal).value.trim();
+      const email = $("[data-draw-email]", modal).value.trim();
+      const status = $("[data-draw-status]", modal);
+      if (!name) { status.textContent = "Add your name."; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = "Add a valid email."; return; }
+      saveJSON("pfp-monthly-draw", { name: name, email: email, game: lastGame, date: todayKey() });
+      $("[data-draw-form]", modal).hidden = true;
+      $("[data-draw-done]", modal).hidden = false;
+      $("[data-draw-confirm]", modal).textContent = "You're in the draw on this device. Email the entry so it reaches the press.";
+      setMailto(name, email, lastGame);
+      status.textContent = "";
+    });
+  }
+
+  function showGame(game) {
+    $all("[data-game]").forEach((btn) => btn.setAttribute("aria-selected", btn.getAttribute("data-game") === game ? "true" : "false"));
+    $all("[data-panel]").forEach((panel) => { panel.hidden = panel.getAttribute("data-panel") !== game; });
+  }
+  $all("[data-game]").forEach((btn) => btn.addEventListener("click", () => showGame(btn.getAttribute("data-game"))));
+
+  /* Wordle */
+  const wordleBoard = $("[data-wordle-board]");
+  const wordleKeys = $("[data-wordle-keys]");
+  const wordleStatus = $("[data-wordle-status]");
+  let answer = "";
+  let guesses = [];
+  let current = "";
+  let wordleOver = false;
+  const keyState = {};
+
+  function pickWord(except) {
+    const pool = ANSWERS.filter((word) => word !== except);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function scoreGuess(guess, target) {
+    const marks = Array(5).fill("absent");
+    const left = {};
+    for (let i = 0; i < 5; i++) {
+      if (guess[i] === target[i]) marks[i] = "correct";
+      else left[target[i]] = (left[target[i]] || 0) + 1;
+    }
+    for (let i = 0; i < 5; i++) {
+      if (marks[i] === "correct") continue;
+      if (left[guess[i]]) {
+        marks[i] = "present";
+        left[guess[i]] -= 1;
+      }
+    }
+    return marks;
+  }
+  function renderWordle() {
+    wordleBoard.innerHTML = "";
+    for (let r = 0; r < 6; r++) {
+      const row = document.createElement("div");
+      row.className = "wordle-row";
+      const guess = guesses[r];
+      const text = guess ? guess.word : (r === guesses.length ? current : "");
+      const marks = guess ? guess.marks : null;
+      for (let c = 0; c < 5; c++) {
+        const cell = document.createElement("span");
+        cell.className = "wordle-cell" + (marks ? " " + marks[c] : "");
+        cell.textContent = text[c] || "";
+        row.appendChild(cell);
+      }
+      wordleBoard.appendChild(row);
+    }
+    $all("button", wordleKeys).forEach((btn) => {
+      const state = keyState[btn.getAttribute("data-key")];
+      btn.className = state || "";
+    });
+  }
+  function paintKeys(guess, marks) {
+    const rank = { absent: 1, present: 2, correct: 3 };
+    for (let i = 0; i < 5; i++) {
+      const prev = keyState[guess[i]];
+      if (!prev || rank[marks[i]] > rank[prev]) keyState[guess[i]] = marks[i];
+    }
+  }
+  function submitWordle() {
+    if (wordleOver) return;
+    if (current.length !== 5) { wordleStatus.textContent = "Need five letters."; return; }
+    if (!ALLOWED.has(current)) { wordleStatus.textContent = "Not in the pocket word list."; return; }
+    const marks = scoreGuess(current, answer);
+    guesses.push({ word: current, marks: marks });
+    paintKeys(current, marks);
+    current = "";
+    if (marks.every((mark) => mark === "correct")) {
+      wordleOver = true;
+      wordleStatus.textContent = "Cracked it. The word was " + answer + ".";
+      markDone("wordle");
+      openDraw("Wordle");
+    } else if (guesses.length >= 6) {
+      wordleOver = true;
+      wordleStatus.textContent = "Out of guesses. The word was " + answer + ".";
+    } else {
+      wordleStatus.textContent = "Guess " + (guesses.length + 1) + " of 6.";
+    }
+    renderWordle();
+  }
+  function typeWordle(key) {
+    if (wordleOver) return;
+    if (key === "ENTER") submitWordle();
+    else if (key === "BACK") current = current.slice(0, -1);
+    else if (/^[A-Z]$/.test(key) && current.length < 5) current += key;
+    renderWordle();
+  }
+  function startWordle() {
+    answer = pickWord(answer);
+    guesses = [];
+    current = "";
+    wordleOver = false;
+    Object.keys(keyState).forEach((key) => delete keyState[key]);
+    wordleStatus.textContent = "Guess the five-letter word in six tries.";
+    renderWordle();
+  }
+  if (wordleBoard) {
+    ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].forEach((row, idx) => {
+      const line = document.createElement("div");
+      line.className = "wordle-key-row";
+      if (idx === 2) {
+        const enter = document.createElement("button");
+        enter.type = "button";
+        enter.textContent = "Enter";
+        enter.setAttribute("data-key", "ENTER");
+        enter.addEventListener("click", () => typeWordle("ENTER"));
+        line.appendChild(enter);
+      }
+      row.split("").forEach((ch) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = ch;
+        btn.setAttribute("data-key", ch);
+        btn.addEventListener("click", () => typeWordle(ch));
+        line.appendChild(btn);
+      });
+      if (idx === 2) {
+        const back = document.createElement("button");
+        back.type = "button";
+        back.textContent = "Back";
+        back.setAttribute("data-key", "BACK");
+        back.addEventListener("click", () => typeWordle("BACK"));
+        line.appendChild(back);
+      }
+      wordleKeys.appendChild(line);
+    });
+    $("[data-wordle-new]").addEventListener("click", startWordle);
+    startWordle();
+  }
+
+  /* Crossword */
+  let puzzleIndex = 0;
+  let crossLetters = [];
+  let crossSel = { r: 0, c: 0 };
+  let crossDir = "across";
+  let crosswordDone = false;
+  const crossBoard = $("[data-crossword-board]");
+
+  function currentPuzzle() { return CROSSWORDS[puzzleIndex]; }
+  function cellNumber(r, c) {
+    if (r === 0 && c === 0) return 1;
+    if (r === 0) return c + 1;
+    if (c === 0) return r + 5;
+    return 0;
+  }
+  function renderCrossword() {
+    const puzzle = currentPuzzle();
+    crossBoard.innerHTML = "";
+    crossBoard.style.gridTemplateColumns = "repeat(5, minmax(0, 1fr))";
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cross-cell";
+        const num = cellNumber(r, c);
+        btn.innerHTML = (num ? '<span class="num">' + num + "</span>" : "") + (crossLetters[r][c] || "");
+        const inWord = crossDir === "across" ? r === crossSel.r : c === crossSel.c;
+        if (inWord) btn.classList.add("in-word");
+        if (r === crossSel.r && c === crossSel.c) btn.classList.add("sel");
+        if (btn.dataset) btn.dataset.r = String(r);
+        btn.addEventListener("click", () => {
+          if (crossSel.r === r && crossSel.c === c) crossDir = crossDir === "across" ? "down" : "across";
+          crossSel = { r: r, c: c };
+          renderCrossword();
+          highlightClues();
+        });
+        crossBoard.appendChild(btn);
+      }
+    }
+  }
+  function highlightClues() {
+    const puzzle = currentPuzzle();
+    const acrossNum = crossSel.r === 0 ? 1 : crossSel.r + 5;
+    const downNum = crossSel.c + 1;
+    $all("[data-clues-across] button, [data-clues-down] button").forEach((btn) => {
+      const dir = btn.getAttribute("data-dir");
+      const num = Number(btn.getAttribute("data-num"));
+      btn.classList.toggle("current", (dir === "across" && crossDir === "across" && num === acrossNum) || (dir === "down" && crossDir === "down" && num === downNum));
+    });
+    void puzzle;
+  }
+  function fillClues() {
+    const puzzle = currentPuzzle();
+    function list(target, dir, map) {
+      target.innerHTML = "";
+      Object.keys(map).forEach((num) => {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-dir", dir);
+        btn.setAttribute("data-num", num);
+        btn.textContent = num + ". " + map[num];
+        btn.addEventListener("click", () => {
+          crossDir = dir;
+          if (dir === "across") crossSel = { r: Number(num) === 1 ? 0 : Number(num) - 5, c: 0 };
+          else crossSel = { r: 0, c: Number(num) - 1 };
+          renderCrossword();
+          highlightClues();
+        });
+        li.appendChild(btn);
+        target.appendChild(li);
+      });
+    }
+    list($("[data-clues-across]"), "across", puzzle.across);
+    list($("[data-clues-down]"), "down", puzzle.down);
+  }
+  function crosswordSolved() {
+    const rows = currentPuzzle().rows;
+    return rows.every((row, r) => row.split("").every((ch, c) => crossLetters[r][c] === ch));
+  }
+  function advanceCross() {
+    if (crossDir === "across") {
+      if (crossSel.c < 4) crossSel.c += 1;
+      else if (crossSel.r < 4) { crossSel.r += 1; crossSel.c = 0; }
+    } else if (crossSel.r < 4) crossSel.r += 1;
+    else if (crossSel.c < 4) { crossSel.c += 1; crossSel.r = 0; }
+  }
+  function retreatCross() {
+    if (crossDir === "across") {
+      if (crossSel.c > 0) crossSel.c -= 1;
+      else if (crossSel.r > 0) { crossSel.r -= 1; crossSel.c = 4; }
+    } else if (crossSel.r > 0) crossSel.r -= 1;
+    else if (crossSel.c > 0) { crossSel.c -= 1; crossSel.r = 4; }
+  }
+  function finishCrossword() {
+    crosswordDone = true;
+    $("[data-crossword-status]").textContent = "Crossword cracked.";
+    markDone("crossword");
+    openDraw("Crossword");
+  }
+  function typeCross(ch) {
+    if (crosswordDone) return;
+    crossLetters[crossSel.r][crossSel.c] = ch;
+    advanceCross();
+    renderCrossword();
+    highlightClues();
+    if (crosswordSolved()) finishCrossword();
+  }
+  function startCrossword(next) {
+    if (next) puzzleIndex = (puzzleIndex + 1) % CROSSWORDS.length;
+    crossLetters = currentPuzzle().rows.map((row) => row.split("").map(() => ""));
+    crossSel = { r: 0, c: 0 };
+    crossDir = "across";
+    crosswordDone = false;
+    $("[data-crossword-status]").textContent = currentPuzzle().title + ". Tap a square or a clue, then type.";
+    fillClues();
+    renderCrossword();
+    highlightClues();
+  }
+  if (crossBoard) {
+    $("[data-crossword-check]").addEventListener("click", () => {
+      const rows = currentPuzzle().rows;
+      let wrong = 0;
+      $all(".cross-cell", crossBoard).forEach((cell, i) => {
+        const r = Math.floor(i / 5), c = i % 5;
+        const bad = crossLetters[r][c] && crossLetters[r][c] !== rows[r][c];
+        cell.classList.toggle("bad", Boolean(bad));
+        if (bad) wrong += 1;
+      });
+      $("[data-crossword-status]").textContent = wrong ? wrong + " square" + (wrong === 1 ? "" : "s") + " to rethink." : "Every filled square is right so far.";
+    });
+    $("[data-crossword-reveal]").addEventListener("click", () => {
+      if (crosswordDone) return;
+      crossLetters[crossSel.r][crossSel.c] = currentPuzzle().rows[crossSel.r][crossSel.c];
+      advanceCross();
+      renderCrossword();
+      highlightClues();
+      if (crosswordSolved()) finishCrossword();
+    });
+    $("[data-crossword-next]").addEventListener("click", () => startCrossword(true));
+    startCrossword(false);
+  }
+
+  /* Sudoku */
+  const sudokuBoard = $("[data-sudoku-board]");
+  let sudokuKind = "quick";
+  let sudokuLevel = "easy";
+  let sudokuMade = null;
+  let sudokuValues = [];
+  let sudokuMarks = [];
+  let sudokuSel = -1;
+  let pencil = false;
+  let sudokuDone = false;
+  let gridSeed = Date.now() % 100000;
+
+  function conflicts(values, spec) {
+    const n = spec.n;
+    const bad = Array(values.length).fill(false);
+    function markGroup(indices) {
+      const seen = {};
+      indices.forEach((i) => {
+        const v = values[i];
+        if (!v) return;
+        if (seen[v] !== undefined) { bad[i] = true; bad[seen[v]] = true; }
+        else seen[v] = i;
+      });
+    }
+    for (let r = 0; r < n; r++) markGroup([...Array(n)].map((_, c) => r * n + c));
+    for (let c = 0; c < n; c++) markGroup([...Array(n)].map((_, r) => r * n + c));
+    for (let br = 0; br < n; br += spec.br) {
+      for (let bc = 0; bc < n; bc += spec.bc) {
+        const group = [];
+        for (let i = 0; i < spec.br; i++) for (let j = 0; j < spec.bc; j++) group.push((br + i) * n + bc + j);
+        markGroup(group);
+      }
+    }
+    return bad;
+  }
+  function renderSudoku() {
+    const spec = sudokuMade.spec;
+    const n = spec.n;
+    sudokuBoard.className = "board n" + n + " play-sudoku";
+    sudokuBoard.innerHTML = "";
+    const bad = conflicts(sudokuValues, spec);
+    for (let i = 0; i < sudokuValues.length; i++) {
+      const cell = document.createElement("button");
+      cell.type = "button";
+      const given = sudokuMade.puzzle[i] !== 0;
+      if (sudokuValues[i]) cell.textContent = String(sudokuValues[i]);
+      else if (sudokuMarks[i] && sudokuMarks[i].length) {
+        cell.className = "marks";
+        cell.textContent = sudokuMarks[i].join("");
+      }
+      if (given) cell.classList.add("given");
+      if (i === sudokuSel) cell.classList.add("sel");
+      if (!given && bad[i]) cell.classList.add("bad");
+      const r = Math.floor(i / n), c = i % n;
+      if ((c + 1) % spec.bc === 0 && c !== n - 1) cell.classList.add("box-r");
+      if ((r + 1) % spec.br === 0 && r !== n - 1) cell.classList.add("box-b");
+      cell.addEventListener("click", () => { sudokuSel = i; renderSudoku(); });
+      sudokuBoard.appendChild(cell);
+    }
+    const pad = $("[data-sudoku-pad]");
+    pad.innerHTML = "";
+    for (let v = 1; v <= n; v++) {
+      const key = document.createElement("button");
+      key.type = "button";
+      key.textContent = String(v);
+      key.addEventListener("click", () => enterSudoku(v));
+      pad.appendChild(key);
+    }
+    const clear = document.createElement("button");
+    clear.type = "button";
+    clear.textContent = "Clear";
+    clear.addEventListener("click", () => enterSudoku(0));
+    pad.appendChild(clear);
+  }
+  function sudokuSolved() {
+    return sudokuValues.every((value, i) => value === sudokuMade.solution[i]);
+  }
+  function enterSudoku(value) {
+    if (sudokuDone || sudokuSel < 0 || sudokuMade.puzzle[sudokuSel] !== 0) return;
+    if (pencil && value) {
+      const marks = sudokuMarks[sudokuSel] || [];
+      sudokuMarks[sudokuSel] = marks.includes(value) ? marks.filter((n) => n !== value) : marks.concat(value).sort();
+      sudokuValues[sudokuSel] = 0;
+    } else {
+      sudokuValues[sudokuSel] = value;
+      sudokuMarks[sudokuSel] = [];
+    }
+    renderSudoku();
+    if (sudokuSolved()) {
+      sudokuDone = true;
+      $("[data-sudoku-status]").textContent = "Sudoku cracked.";
+      markDone("sudoku");
+      openDraw("Sudoku");
+    }
+  }
+  function startSudoku() {
+    if (!window.PocketPuzzle) return;
+    sudokuMade = PocketPuzzle.make(sudokuKind, sudokuLevel, gridSeed >>> 0);
+    sudokuValues = sudokuMade.puzzle.slice();
+    sudokuMarks = sudokuValues.map(() => []);
+    sudokuSel = sudokuValues.findIndex((value) => value === 0);
+    sudokuDone = false;
+    $("[data-sudoku-status]").textContent = "Fill the grid so every row, column, and box is complete.";
+    $all("[data-sudoku-kind]").forEach((btn) => btn.setAttribute("aria-pressed", btn.getAttribute("data-sudoku-kind") === sudokuKind ? "true" : "false"));
+    $all("[data-sudoku-level]").forEach((btn) => btn.setAttribute("aria-pressed", btn.getAttribute("data-sudoku-level") === sudokuLevel ? "true" : "false"));
+    renderSudoku();
+  }
+  if (sudokuBoard) {
+    $all("[data-sudoku-kind]").forEach((btn) => btn.addEventListener("click", () => {
+      sudokuKind = btn.getAttribute("data-sudoku-kind");
+      gridSeed += 1;
+      startSudoku();
+    }));
+    $all("[data-sudoku-level]").forEach((btn) => btn.addEventListener("click", () => {
+      sudokuLevel = btn.getAttribute("data-sudoku-level");
+      gridSeed += 1;
+      startSudoku();
+    }));
+    $("[data-sudoku-pencil]").addEventListener("click", (event) => {
+      pencil = !pencil;
+      event.currentTarget.setAttribute("aria-pressed", pencil ? "true" : "false");
+    });
+    $("[data-sudoku-check]").addEventListener("click", () => {
+      let wrong = 0;
+      sudokuValues.forEach((value, i) => {
+        if (value && value !== sudokuMade.solution[i]) wrong += 1;
+      });
+      $("[data-sudoku-status]").textContent = wrong ? wrong + " cell" + (wrong === 1 ? "" : "s") + " to rethink." : "Every filled cell is right so far.";
+      renderSudoku();
+      $all("button", sudokuBoard).forEach((cell, i) => {
+        if (sudokuValues[i] && sudokuValues[i] !== sudokuMade.solution[i]) cell.classList.add("bad");
+      });
+    });
+    $("[data-sudoku-hint]").addEventListener("click", () => {
+      const idx = sudokuValues.findIndex((value, i) => value !== sudokuMade.solution[i]);
+      if (idx < 0) return;
+      sudokuValues[idx] = sudokuMade.solution[idx];
+      sudokuMarks[idx] = [];
+      sudokuSel = idx;
+      renderSudoku();
+      if (sudokuSolved()) {
+        sudokuDone = true;
+        $("[data-sudoku-status]").textContent = "Sudoku cracked.";
+        markDone("sudoku");
+        openDraw("Sudoku");
+      }
+    });
+    $("[data-sudoku-new]").addEventListener("click", () => { gridSeed += 17; startSudoku(); });
+    startSudoku();
+  }
+
+  document.addEventListener("keydown", (event) => {
+    if (modal && !modal.hidden) {
+      if (event.key === "Escape") modal.hidden = true;
+      return;
+    }
+    const game = ($("[data-game][aria-selected='true']") || {}).getAttribute("data-game");
+    const tag = (event.target && event.target.tagName) || "";
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
+    if (game === "wordle") {
+      if (event.key === "Enter") { event.preventDefault(); typeWordle("ENTER"); }
+      else if (event.key === "Backspace") { event.preventDefault(); typeWordle("BACK"); }
+      else if (/^[a-zA-Z]$/.test(event.key)) { event.preventDefault(); typeWordle(event.key.toUpperCase()); }
+    } else if (game === "crossword") {
+      if (event.key === "Backspace") {
+        event.preventDefault();
+        if (crosswordDone) return;
+        if (crossLetters[crossSel.r][crossSel.c]) crossLetters[crossSel.r][crossSel.c] = "";
+        else {
+          retreatCross();
+          crossLetters[crossSel.r][crossSel.c] = "";
+        }
+        renderCrossword();
+        highlightClues();
+      } else if (event.key === "ArrowRight") { event.preventDefault(); crossDir = "across"; crossSel.c = Math.min(4, crossSel.c + 1); renderCrossword(); highlightClues(); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); crossDir = "across"; crossSel.c = Math.max(0, crossSel.c - 1); renderCrossword(); highlightClues(); }
+      else if (event.key === "ArrowDown") { event.preventDefault(); crossDir = "down"; crossSel.r = Math.min(4, crossSel.r + 1); renderCrossword(); highlightClues(); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); crossDir = "down"; crossSel.r = Math.max(0, crossSel.r - 1); renderCrossword(); highlightClues(); }
+      else if (/^[a-zA-Z]$/.test(event.key)) { event.preventDefault(); typeCross(event.key.toUpperCase()); }
+    } else if (game === "sudoku" && sudokuMade) {
+      const n = sudokuMade.spec.n;
+      if (event.key === "Backspace" || event.key === "Delete") { event.preventDefault(); enterSudoku(0); }
+      else if (/^[1-9]$/.test(event.key) && Number(event.key) <= n) { event.preventDefault(); enterSudoku(Number(event.key)); }
+      else if (event.key === "ArrowRight") { event.preventDefault(); sudokuSel = Math.min(sudokuValues.length - 1, Math.max(0, sudokuSel) + 1); renderSudoku(); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); sudokuSel = Math.max(0, sudokuSel - 1); renderSudoku(); }
+      else if (event.key === "ArrowDown") { event.preventDefault(); sudokuSel = Math.min(sudokuValues.length - 1, Math.max(0, sudokuSel) + n); renderSudoku(); }
+      else if (event.key === "ArrowUp") { event.preventDefault(); sudokuSel = Math.max(0, sudokuSel - n); renderSudoku(); }
+    }
+  });
+
+  renderProgress();
+  window.PocketPlay = {
+    answers: ANSWERS,
+    crosswords: CROSSWORDS,
+    scoreGuess: scoreGuess
+  };
+})();

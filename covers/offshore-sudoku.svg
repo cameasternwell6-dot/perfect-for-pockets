@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" role="img" aria-label="Offshore Sudoku 4 by 6 pocket edition cover">
+  <rect width="400" height="600" fill="#0c2340"/>
+  <circle cx="200" cy="248" r="118" fill="#f2c14e"/>
+  <path d="M82 248h236" stroke="#e07a3d" stroke-width="18"/>
+  <path d="M82 278h236" stroke="#e25b45" stroke-width="18"/>
+  <path d="M82 308h236" stroke="#c44569" stroke-width="18"/>
+  <path d="M0 430c40-18 80-18 120 0s80 18 120 0 80-18 120 0 80 18 120 0v170H0z" fill="#0a1b33"/>
+  <path d="M0 458c40-16 80-16 120 0s80 16 120 0 80-16 120 0 80 16 120 0" fill="none" stroke="#1d4e89" stroke-width="8"/>
+  <path d="M0 492c40-16 80-16 120 0s80 16 120 0 80-16 120 0 80 16 120 0" fill="none" stroke="#163e6e" stroke-width="8"/>
+  <text x="200" y="78" text-anchor="middle" fill="#f7f1e4" font-family="Georgia, serif" font-size="28" letter-spacing="4">OFFSHORE</text>
+  <text x="200" y="118" text-anchor="middle" fill="#f2c14e" font-family="Georgia, serif" font-size="42" letter-spacing="3">SUDOKU</text>
+  <rect x="118" y="136" width="164" height="3" fill="#f2c14e"/>
+  <text x="200" y="548" text-anchor="middle" fill="#f7f1e4" font-family="Georgia, serif" font-size="18" letter-spacing="1.5">4×6 Pocket Edition</text>
+  <text x="200" y="574" text-anchor="middle" fill="#d7c7a3" font-family="Georgia, serif" font-size="13">Swing &amp; Swell</text>
+</svg>
