@@ -1215,3 +1215,122 @@ button { cursor: pointer; }
   body { background: #ffffff; }
   .gift-note { display: block !important; border: 0; }
 }
+
+
+/* Website entry and enquiry forms */
+.draw-modal { overflow-y: auto; }
+.draw-card {
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: calc(100vh - 36px);
+  max-height: calc(100dvh - 36px);
+  overflow-y: auto;
+  padding: 32px;
+  overflow-wrap: anywhere;
+}
+.draw-card[hidden], .draw-card [hidden] { display: none !important; }
+.draw-card h2 { padding-right: 28px; overflow-wrap: normal; }
+.draw-card > p { color: var(--text); }
+.draw-card .eyebrow { color: var(--muted); }
+.draw-close {
+  width: 40px;
+  height: 40px;
+  top: 10px;
+  right: 10px;
+  line-height: 1;
+  color: var(--ink);
+}
+.draw-card .entry-form { margin-top: 22px; position: relative; }
+.draw-card .entry-form > label { font-size: 14px; font-weight: 500; color: var(--ink); }
+.draw-card .entry-form input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 11px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+}
+.draw-card .entry-form input:focus {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+  border-color: var(--ink);
+  background: #fff;
+}
+.draw-card .entry-form input::placeholder { color: #777; opacity: 1; }
+.draw-card .entry-form .entry-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 18px 0 0;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.draw-card .entry-form .entry-check input {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  padding: 0;
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.draw-card .entry-form > .btn,
+.draw-card .entry-success > .btn {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 18px;
+  padding: 10px 14px;
+  line-height: 1.4;
+}
+.draw-card .entry-form:disabled, .draw-card button:disabled { opacity: .65; cursor: wait; }
+.draw-card .entry-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+.draw-card .entry-status:empty { display: none; }
+.draw-card .entry-status { margin-top: 14px; padding: 10px 12px; background: var(--paper); color: var(--text); }
+.entry-honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.entry-success { padding: 26px 0 0; text-align: center; outline: none; animation: entry-arrive .28s ease-out; }
+.entry-success h3 { margin: 0 0 10px; font-family: var(--serif); font-size: 36px; font-weight: 500; line-height: 1; }
+.entry-success p { margin: 0; color: var(--text); }
+.entry-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  font-size: 24px;
+}
+@keyframes entry-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 480px) {
+  .draw-modal { padding: 12px; }
+  .draw-card { padding: 26px 18px 20px; max-height: calc(100dvh - 24px); }
+  .draw-card h2 { font-size: 31px; }
+  .draw-card .entry-form > .btn { letter-spacing: .08em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .entry-success { animation: none; }
+}

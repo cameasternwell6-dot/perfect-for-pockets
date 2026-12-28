@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Play &amp; Win · Perfect for Pockets</title>
   <link rel="icon" href="../logo/pockets-woven-logo.png">
-  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../styles.css?v=20261229">
 </head>
 <body class="play-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -163,17 +163,24 @@
       <button class="draw-close" type="button" data-draw-close aria-label="Close">×</button>
       <p class="eyebrow">You cracked it</p>
       <h2 id="draw-title">Enter to win a free monthly book subscription</h2>
-      <p>You're eligible to go in the running for a free monthly Perfect for Pockets book subscription — win a free pocket puzzle book every month.</p>
-      <form data-draw-form>
-        <label>Name <input name="name" data-draw-name type="text" maxlength="60" autocomplete="name" required></label>
-        <label>Email <input name="email" data-draw-email type="email" maxlength="80" autocomplete="email" required></label>
+      <p data-draw-intro>You're eligible to go in the running for a free monthly Perfect for Pockets book subscription — win a free pocket puzzle book every month.</p>
+      <form class="entry-form" data-draw-form>
+        <label for="draw-name">First name<input id="draw-name" name="name" data-draw-name type="text" maxlength="60" autocomplete="given-name" placeholder="Your first name" required></label>
+        <label for="draw-email">Email<input id="draw-email" name="email" data-draw-email type="email" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email address" required></label>
+        <label class="entry-check"><input name="updates" type="checkbox" data-draw-updates><span>Send me updates when new Perfect for Pockets books come out</span></label>
+        <input type="hidden" name="puzzle" data-draw-puzzle value="">
+        <input type="hidden" name="source" value="perfectforpockets.com/play">
+        <div class="entry-honeypot" aria-hidden="true"><label>Leave this field empty<input type="text" name="_honey" tabindex="-1" autocomplete="off" data-entry-honey></label></div>
         <button class="btn" type="submit">Enter the Monthly Draw</button>
+        <p class="entry-note">We’ll use your details for this draw. We’ll only send new book updates if you tick the box.</p>
       </form>
-      <div data-draw-done hidden>
-        <p data-draw-confirm>You're in the draw on this device.</p>
-        <a class="btn" data-draw-mailto href="mailto:cameronw353@mail.grokbot.com?subject=Monthly%20Book%20Subscription%20Draw%20Entry">Email this entry</a>
+      <div class="entry-success" data-draw-done hidden tabindex="-1">
+        <span class="entry-tick" aria-hidden="true">✓</span>
+        <h3>You're in the draw!</h3>
+        <p data-draw-confirm></p>
+        <button class="btn" type="button" data-draw-close>Continue playing</button>
       </div>
-      <p class="helper" data-draw-status></p>
+      <p class="helper entry-status" data-draw-status role="status" aria-live="polite"></p>
     </div>
   </div>
   <footer class="site-foot">
@@ -189,6 +196,7 @@
   </footer>
   <script src="../puzzle.js"></script>
   <script src="../site.js"></script>
-  <script src="../play.js"></script>
+  <script src="../entry-forms.js?v=20261229"></script>
+  <script src="../play.js?v=20261229"></script>
 </body>
 </html>

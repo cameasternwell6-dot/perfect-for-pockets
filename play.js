@@ -63,50 +63,69 @@
 
   const modal = $("[data-draw]");
   let lastGame = "Wordle";
+  let lastSolved = "";
+  let sessionEntry = null;
+  function confirmedEntry() {
+    const saved = loadJSON("pfp-monthly-draw", null);
+    return sessionEntry || (saved && saved.submitted === true ? saved : null);
+  }
   function openDraw(game) {
     lastGame = game;
+    lastSolved = game + " — " + todayKey();
     if (!modal) return;
     modal.hidden = false;
-    const saved = loadJSON("pfp-monthly-draw", null);
+    const saved = confirmedEntry();
+    $("[data-draw-intro]", modal).hidden = Boolean(saved);
     const form = $("[data-draw-form]", modal);
     const done = $("[data-draw-done]", modal);
-    if (saved && saved.email) {
-      saved.game = game;
-      saveJSON("pfp-monthly-draw", saved);
+    if (saved) {
       form.hidden = true;
       done.hidden = false;
-      $("[data-draw-confirm]", modal).textContent = "You're already in the draw on this device, " + saved.name + ".";
-      setMailto(saved.name, saved.email, game);
+      $("[data-draw-confirm]", modal).textContent = "Thank you, " + saved.name + ". We'll be in touch if you win.";
     } else {
       form.hidden = false;
       done.hidden = true;
+      const legacy = loadJSON("pfp-monthly-draw", null);
+      const nameInput = $("[data-draw-name]", modal);
+      const emailInput = $("[data-draw-email]", modal);
+      if (legacy && legacy.email && !nameInput.value && !emailInput.value) {
+        nameInput.value = String(legacy.name || "").trim().split(/\s+/)[0] || "";
+        emailInput.value = legacy.email;
+      }
+      $("[data-draw-puzzle]", modal).value = lastSolved;
     }
     const name = $("[data-draw-name]", modal);
-    if (name && !form.hidden) name.focus();
-  }
-  function setMailto(name, email, game) {
-    const body = "Name: " + name + "\nEmail: " + email + "\nGame solved: " + game + "\nPlease enter me in the monthly book subscription draw.";
-    const link = $("[data-draw-mailto]", modal);
-    if (link) {
-      link.href = "mailto:cameronw353@mail.grokbot.com?subject=" + encodeURIComponent("Monthly Book Subscription Draw Entry") + "&body=" + encodeURIComponent(body);
-    }
+    if (name && !form.hidden && !name.disabled) name.focus({ preventScroll: true });
   }
   if (modal) {
-    $("[data-draw-close]", modal).addEventListener("click", () => { modal.hidden = true; });
-    modal.addEventListener("click", (event) => { if (event.target === modal) modal.hidden = true; });
-    $("[data-draw-form]", modal).addEventListener("submit", (event) => {
-      event.preventDefault();
-      const name = $("[data-draw-name]", modal).value.trim();
-      const email = $("[data-draw-email]", modal).value.trim();
-      const status = $("[data-draw-status]", modal);
-      if (!name) { status.textContent = "Add your name."; return; }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = "Add a valid email."; return; }
-      saveJSON("pfp-monthly-draw", { name: name, email: email, game: lastGame, date: todayKey() });
-      $("[data-draw-form]", modal).hidden = true;
-      $("[data-draw-done]", modal).hidden = false;
-      $("[data-draw-confirm]", modal).textContent = "You're in the draw on this device. Email the entry so it reaches the press.";
-      setMailto(name, email, lastGame);
-      status.textContent = "";
+    const form = $("[data-draw-form]", modal);
+    const done = $("[data-draw-done]", modal);
+    function closeDraw() { modal.hidden = true; }
+    $all("[data-draw-close]", modal).forEach((button) => button.addEventListener("click", closeDraw));
+    modal.addEventListener("click", (event) => { if (event.target === modal) closeDraw(); });
+    document.addEventListener("keydown", (event) => {
+      if (!modal.hidden) window.PFPEntries.trapFocus(event, modal);
+    });
+    window.PFPEntries.attach({
+      form: form,
+      status: $("[data-draw-status]", modal),
+      meta: function () {
+        return {
+          puzzle: lastSolved || lastGame + " — " + todayKey(),
+          source: "perfectforpockets.com/play",
+          request: "Monthly Book Subscription Draw Entry",
+          subject: "Monthly Book Subscription Draw Entry"
+        };
+      },
+      success: function (data) {
+        sessionEntry = { name: data.name, submitted: true, game: data["Puzzle Won"], date: todayKey() };
+        try { saveJSON("pfp-monthly-draw", sessionEntry); } catch (err) { /* The entry was still delivered. */ }
+        form.hidden = true;
+        done.hidden = false;
+        $("[data-draw-intro]", modal).hidden = true;
+        $("[data-draw-confirm]", modal).textContent = "Thank you, " + data.name + ". We'll be in touch if you win.";
+        done.focus({ preventScroll: true });
+      }
     });
   }
 
