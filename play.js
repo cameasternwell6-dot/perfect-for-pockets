@@ -62,7 +62,7 @@
   }
 
   const modal = $("[data-draw]");
-  let lastGame = "Wordle";
+  let lastGame = "Word game";
   let lastSolved = "";
   let sessionEntry = null;
   function confirmedEntry() {
@@ -135,7 +135,7 @@
   }
   $all("[data-game]").forEach((btn) => btn.addEventListener("click", () => showGame(btn.getAttribute("data-game"))));
 
-  /* Wordle */
+  /* Five-letter word game */
   const wordleBoard = $("[data-wordle-board]");
   const wordleKeys = $("[data-wordle-keys]");
   const wordleStatus = $("[data-wordle-status]");
@@ -205,7 +205,7 @@
       wordleOver = true;
       wordleStatus.textContent = "Cracked it. The word was " + answer + ".";
       markDone("wordle");
-      openDraw("Wordle");
+      openDraw("Word game");
     } else if (guesses.length >= 6) {
       wordleOver = true;
       wordleStatus.textContent = "Out of guesses. The word was " + answer + ".";

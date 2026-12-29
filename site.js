@@ -85,8 +85,8 @@
   if (scale) {
     const items = {
       book: { label: "4×6 pocket book", w: 102, h: 152 },
-      iphone: { label: "iPhone", w: 72, h: 147 },
-      smartrider: { label: "SmartRider card", w: 86, h: 54 },
+      iphone: { label: "Mobile phone", w: 72, h: 147 },
+      smartrider: { label: "Transport card", w: 86, h: 54 },
       passport: { label: "Passport", w: 88, h: 125 },
       pocket: { label: "Back jeans pocket", w: 130, h: 145 }
     };

@@ -137,8 +137,8 @@
       solution: ["RIFF", "EMO#", "M###"],
       clues: [
         { num: 1, dir: "across", row: 0, col: 0, answer: "RIFF", text: "Guitar hook that opens a punk track" },
-        { num: 2, dir: "down", row: 0, col: 0, answer: "REM", text: "Athens band behind Losing My Religion" },
-        { num: 3, dir: "across", row: 1, col: 0, answer: "EMO", text: "Side B mood, from Dashboard confessional nights" }
+        { num: 2, dir: "down", row: 0, col: 0, answer: "REM", text: "Short for the dream-filled sleep stage with rapid eye movement" },
+        { num: 3, dir: "across", row: 1, col: 0, answer: "EMO", text: "Side B mood, from heartfelt singer-songwriter nights" }
       ]
     },
     {
@@ -148,7 +148,7 @@
       clues: [
         { num: 1, dir: "across", row: 0, col: 0, answer: "PUNK", text: "Side B guitar music, loud and fast" },
         { num: 2, dir: "down", row: 0, col: 0, answer: "PACE", text: "Tempo of a track, or a walk home" },
-        { num: 3, dir: "down", row: 1, col: 3, answer: "TAPE", text: "What a Walkman was built to play" }
+        { num: 3, dir: "down", row: 1, col: 3, answer: "TAPE", text: "What a portable cassette player was built to play" }
       ]
     },
     {
