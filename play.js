@@ -52,10 +52,26 @@
     const state = progress();
     let count = 0;
     ["wordle", "crossword", "sudoku"].forEach((game) => {
-      const el = $('[data-progress-game="' + game + '"]');
-      if (!el) return;
-      el.classList.toggle("done", Boolean(state[game]));
-      if (state[game]) count += 1;
+      const done = Boolean(state[game]);
+      if (done) count += 1;
+      const tab = $('.game-switch [data-game="' + game + '"]');
+      if (!tab) return;
+      let tick = $("[data-tab-done]", tab);
+      if (done && !tick) {
+        tick = document.createElement("span");
+        tick.setAttribute("data-tab-done", "");
+        const mark = document.createElement("span");
+        mark.setAttribute("aria-hidden", "true");
+        mark.textContent = "✓";
+        const spoken = document.createElement("span");
+        spoken.className = "sr-only";
+        spoken.textContent = " (cracked today)";
+        tick.appendChild(mark);
+        tick.appendChild(spoken);
+        tab.appendChild(tick);
+      } else if (!done && tick) {
+        tick.remove();
+      }
     });
     const label = $("[data-progress-count]");
     if (label) label.textContent = count + " of 3 cracked today";
@@ -145,6 +161,8 @@
   const PF_WORDS = window.PocketFiveWords || { answers: ANSWERS, guesses: [] };
   const PF_ANSWERS = PF_WORDS.answers;
   const PF_VALID = new Set(PF_ANSWERS.concat(PF_WORDS.guesses));
+  /* Any five letters may be guessed, except the previously filtered offensive or sensitive words. */
+  const PF_BLOCKED = new Set("ABORT ABUSE ACOCK ARSES ASSES BAWDS BAWDY BIMBO BINTS BITCH BONER BOOBS BOOBY BOSOM BUSTY BUTTS CHINK CISSY COCKS COONS CRAPS CUNTS DAGOS DAMNS DARKY DESEX DICKS DICKY DIKES DILDO DINKS DONGS DRUGS DRUNK DYKED DYKES DYKEY FAGGY FAGOT FANNY FARTS FATSO FECAL FECES FECKS FRIGS FUCKS GIMPS GOOKS GOOKY GROPE GYPSY HADJI HAJIS HEBES HOERS HOMOS HONKY HORNY HUSSY JIHAD JISMS KAFIR KIKES KINKS KINKY LABIA LEZZY LUSTS LUSTY LYNCH MAMMY MICKS MORON NAKED NAZIS NOOKY NUDER NUDES NUDIE PANTY PEENS PENES PENIS PIMPS PONCE POOFS POOFY POONS POOVE PORNO PORNS PORNY PRICK PUBES PUBIC PUSSY RANDY RAPED RAPER RAPES SADIS SAMBO SCATS SCATT SEMEN SEXED SEXES SEXTS SHAGS SHITS SISSY SKEET SLAGS SLAVE SLUTS SMUTS SPANK SPERM SPICK SPICS SPUNK SQUAW SUCKS TARTY TEATS TITTY TRULL TURDS TUSHY TWATS UNSEX URINE VULVA WHORE".split(" "));
   const PF_ROWS = 6;
   const PF_FLIP_STEP = 260; /* ms between tiles starting their flip */
   const PF_FLIP_HALF = 230; /* ms for half a flip */
@@ -342,7 +360,7 @@
     wordleStatus.classList.toggle("warn", tone === "warn");
     clearTimeout(pfStatusTimer);
     if (tone === "warn") {
-      pfStatusTimer = setTimeout(() => { wordleStatus.classList.remove("warn"); }, 1600);
+      pfStatusTimer = setTimeout(() => { wordleStatus.classList.remove("warn"); }, 1800);
     }
   }
   function pfDefaultStatus() {
@@ -350,25 +368,121 @@
     if (guesses.length) return "Guess " + (guesses.length + 1) + " of 6.";
     return "Guess the five-letter word in six tries.";
   }
+  const pfToast = $("[data-pf-toast]", pfPanel);
+  let pfToastTimer = null;
+  let pfShakeTimer = null;
+  let pfShakeTarget = null;
+
+  function pfClearToast() {
+    clearTimeout(pfToastTimer);
+    clearTimeout(pfShakeTimer);
+    if (pfToast) {
+      pfToast.classList.remove("show");
+      pfToast.textContent = "";
+    }
+    if (pfShakeTarget) pfShakeTarget.classList.remove("shake");
+    pfShakeTarget = null;
+  }
+
+  /* The sticky site header covers the top of the screen on mobile. */
+  function pfVisibleBounds() {
+    const vv = window.visualViewport;
+    let top = vv ? vv.offsetTop : 0;
+    let bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const mast = $(".mast");
+    if (mast) {
+      const position = getComputedStyle(mast).position;
+      const rect = mast.getBoundingClientRect();
+      if ((position === "sticky" || position === "fixed") && rect.bottom > top && rect.top <= top + 1) top = rect.bottom;
+    }
+    return { top: top, bottom: bottom };
+  }
+
+  function pfKeepBoardInView(rowIndex) {
+    if (!window.matchMedia || !window.matchMedia("(max-width: 860px), (pointer: coarse)").matches) return;
+    const first = pfRows[rowIndex];
+    const last = pfRows[Math.min(rowIndex + 1, PF_ROWS - 1)];
+    if (!first || !last) return;
+    const view = pfVisibleBounds();
+    const margin = 12;
+    const upper = first.getBoundingClientRect().top;
+    const lower = last.getBoundingClientRect().bottom;
+    if (upper >= view.top && lower <= view.bottom) return;
+    const board = wordleBoard.getBoundingClientRect();
+    let delta;
+    if (board.height <= view.bottom - view.top - margin * 2) {
+      /* Prefer showing the whole board together with the keyboard when they fit. */
+      const keysBottom = wordleKeys ? wordleKeys.getBoundingClientRect().bottom : board.bottom;
+      if (keysBottom - board.top <= view.bottom - view.top - margin * 2) {
+        if (board.top < view.top + margin) delta = board.top - (view.top + margin);
+        else delta = keysBottom - (view.bottom - margin);
+      } else {
+        delta = board.top - (view.top + margin);
+      }
+    } else {
+      delta = upper - (view.top + margin);
+    }
+    const legend = $(".pf-colour-key", pfPanel);
+    if (legend) {
+      const legendBottom = legend.getBoundingClientRect().bottom;
+      if (legendBottom - upper <= view.bottom - view.top - margin * 2 && legendBottom - delta > view.bottom) {
+        delta = legendBottom - (view.bottom - margin);
+      }
+    }
+    window.scrollBy({ top: delta, left: 0, behavior: "instant" });
+  }
+
   function pfShakeRow(message) {
-    pfSetStatus(message, "warn");
+    pfSetStatus(pfDefaultStatus());
     const row = pfRows[Math.min(guesses.length, PF_ROWS - 1)];
     if (!row) return;
-    row.classList.remove("shake");
+    pfClearToast();
     void row.offsetWidth;
+    const rowIndex = pfRows.indexOf(row);
+    /* Make the current row visible if it is off-screen or behind the sticky header. */
+    pfKeepBoardInView(rowIndex);
     row.classList.add("shake");
-    setTimeout(() => row.classList.remove("shake"), 600);
+    pfShakeTarget = row;
+
+    if (pfToast) {
+      const stage = pfToast.parentElement;
+      pfToast.textContent = message;
+      pfToast.classList.add("show");
+      const sr = stage.getBoundingClientRect();
+      const rr = row.getBoundingClientRect();
+      const height = pfToast.offsetHeight;
+      let top = rr.top + rr.height / 2 - height / 2;
+      /* Keep it close to the row, but inside the part of the board still visible. */
+      const view = pfVisibleBounds();
+      const min = Math.max(sr.top + 6, view.top + 6);
+      const max = Math.min(sr.bottom - 6, view.bottom - 6) - height;
+      if (max >= min) top = Math.max(min, Math.min(top, max));
+      pfToast.style.top = Math.round(top - sr.top) + "px";
+    }
+    pfShakeTimer = setTimeout(() => {
+      row.classList.remove("shake");
+      pfShakeTarget = null;
+    }, pfReducedMotion() ? 1800 : 600);
+    pfToastTimer = setTimeout(() => {
+      if (pfToast) {
+        pfToast.classList.remove("show");
+        pfToast.textContent = "";
+      }
+    }, 1800);
   }
 
   /* Play */
   function submitWordle() {
     if (wordleOver || pfBusy) return;
     if (pfCheckDay()) return;
-    if (current.length !== 5) { pfShakeRow("Need five letters."); return; }
-    if (!PF_VALID.has(current)) { pfShakeRow("Not in our word list."); return; }
+    if (current.length !== 5) { pfShakeRow("Not enough letters."); return; }
+    if (!/^[A-Z]{5}$/.test(current) || PF_BLOCKED.has(current)) { pfShakeRow("Try another word."); return; }
     const word = current;
+    pfClearToast();
+    pfSetStatus(pfDefaultStatus());
     const marks = scoreGuess(word, answer);
     const rowIndex = guesses.length;
+    pfKeepBoardInView(rowIndex);
     guesses.push({ word: word, marks: marks });
     current = "";
     const won = marks.every((mark) => mark === "correct");
@@ -634,6 +748,7 @@
     if (el) el.textContent = "No. " + pfDayNumber(pfDay);
   }
   function startWordle() {
+    pfClearToast();
     pfDay = pfPerthKey();
     answer = pfAnswerFor(pfDay);
     guesses = [];

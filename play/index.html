@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Play &amp; Win · Perfect for Pockets</title>
-  <meta name="description" content="Play three pocket games on Perfect for Pockets: Pocket Word, a mini crossword, and sudoku. Crack one to enter the monthly book draw.">
+  <title>Free Daily Puzzle · Perfect for Pockets</title>
+  <meta name="description" content="A free daily puzzle from Perfect for Pockets, our gift to you. Choose Pocket Word, a mini crossword or sudoku, and come back tomorrow. Bonus: solve one and you can enter our monthly draw.">
   <link rel="canonical" href="https://perfectforpockets.com/play/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Perfect for Pockets">
   <meta property="og:locale" content="en_AU">
-  <meta property="og:title" content="Play &amp; Win · Perfect for Pockets">
-  <meta property="og:description" content="Play three pocket games on Perfect for Pockets: Pocket Word, a mini crossword, and sudoku. Crack one to enter the monthly book draw.">
+  <meta property="og:title" content="Free Daily Puzzle · Perfect for Pockets">
+  <meta property="og:description" content="A free daily puzzle from Perfect for Pockets, our gift to you. Choose Pocket Word, a mini crossword or sudoku, and come back tomorrow. Bonus: solve one and you can enter our monthly draw.">
   <meta property="og:url" content="https://perfectforpockets.com/play/">
   <meta property="og:image" content="https://perfectforpockets.com/covers/shack-life.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -20,7 +20,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../logo/pockets-woven-logo.png">
   <link rel="stylesheet" href="../styles.css?v=20261229d">
-  <link rel="stylesheet" href="pocket-word.css?v=20261230b">
+  <link rel="stylesheet" href="pocket-word.css?v=20261230f">
 </head>
 <body class="play-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -91,7 +91,7 @@
     </div>
     <nav aria-label="Primary">
       <a href="../index.html#shelf">The range</a>
-      <a href="./" aria-current="page">Play &amp; Win</a>
+      <a href="./" aria-current="page">Free Daily Puzzle</a>
       <a href="../index.html#match">Find a book</a>
       <a href="../look-inside.html">Look inside</a>
       <a href="../scan/">Scan</a>
@@ -100,14 +100,12 @@
   </header>
   <main id="main" class="play-shell">
     <section class="play-hero">
-      <p class="eyebrow">Play &amp; Win</p>
-      <h1>Three pocket games</h1>
-      <p class="lead">Pocket Word, a mini crossword, and sudoku. Crack any one and you can enter the monthly book draw.</p>
+      <p class="eyebrow">Free Daily Puzzle</p>
+      <h1 style="text-wrap: balance; line-height: 1.02;">A free puzzle every day, on us</h1>
+      <p class="lead" style="text-wrap: balance;">Consider this our gift to you. Enjoy Pocket Word, a mini crossword or sudoku, and come back tomorrow for another.</p>
+      <p style="margin: 10px 0 0; font-size: 14px; color: #555;">Bonus: solve one and you can enter our monthly draw.</p>
       <div class="play-progress" data-progress aria-live="polite">
-        <span data-progress-game="wordle">Pocket Word</span>
-        <span data-progress-game="crossword">Crossword</span>
-        <span data-progress-game="sudoku">Sudoku</span>
-        <p data-progress-count>0 of 3 cracked today</p>
+        <p data-progress-count style="margin: 0;">0 of 3 cracked today</p>
       </div>
     </section>
 
@@ -133,16 +131,17 @@
       </div>
       <p class="pf-status" data-wordle-status role="status" aria-live="polite">Guess the five-letter word in six tries.</p>
       <div class="pf-stage">
+        <div class="pf-toast" data-pf-toast role="status" aria-live="polite" aria-atomic="true"></div>
         <div class="wordle-board pf-board" data-wordle-board role="group" aria-label="Pocket Word board"></div>
         <div class="pf-stamp" data-pf-stamp aria-hidden="true" hidden><span>Solved</span></div>
         <div class="pf-confetti" data-pf-confetti aria-hidden="true"></div>
       </div>
+      <ul class="pf-colour-key" aria-label="Colour key">
+        <li><i class="pf-tile revealed correct" aria-hidden="true"></i><span>Right spot</span></li>
+        <li><i class="pf-tile revealed present" aria-hidden="true"></i><span>In the word,<br>wrong spot</span></li>
+        <li><i class="pf-tile revealed absent" aria-hidden="true"></i><span>Not in the word</span></li>
+      </ul>
       <div class="wordle-keys pf-keys" data-wordle-keys aria-label="Pocket Word keyboard"></div>
-      <p class="pf-legend" aria-hidden="true">
-        <span><i class="pf-swatch hit"></i>Right spot</span>
-        <span><i class="pf-swatch near"></i>In the word</span>
-        <span><i class="pf-swatch miss"></i>Not in the word</span>
-      </p>
 
       <div class="pf-result" data-pf-result hidden>
         <div class="pf-result-main">
@@ -311,7 +310,7 @@
     <p>Only your pockets should be puzzled. Pocket-sized puzzle books.</p>
     <div class="foot-links">
       <a href="../books.html">All editions</a>
-      <a href="./">Play &amp; Win</a>
+      <a href="./">Free Daily Puzzle</a>
       <a href="../scan/">Bonus puzzle</a>
       <a href="../ordering.html">How ordering works</a>
       <a href="../policies.html">Policies</a>
@@ -321,6 +320,6 @@
   <script src="../site.js?v=20261230a"></script>
   <script src="../entry-forms.js?v=20261229c"></script>
   <script src="pocket-word-words.js?v=20261230d"></script>
-  <script src="../play.js?v=20261230d"></script>
+  <script src="../play.js?v=20261230f"></script>
 </body>
 </html>

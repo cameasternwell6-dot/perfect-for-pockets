@@ -495,3 +495,92 @@
   .pf-confetti { display: none; }
   .pf-plug-link img { transition: none; }
 }
+
+/* Invalid and short guesses: message over the board, close to the current row */
+.pf-toast {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--pf-ink);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(26, 26, 26, 0.24);
+  pointer-events: none;
+  visibility: hidden;
+}
+.pf-toast.show { visibility: visible; }
+@keyframes pf-shake-message {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(4px); }
+}
+.pf .pf-row.shake { animation: pf-shake-message 450ms ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .pf .pf-row.shake {
+    animation: none;
+    outline: 3px solid #b3261e;
+    outline-offset: 2px;
+  }
+}
+
+/* Colour key directly beneath the board */
+.pf .pf-colour-key {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  width: min(390px, 100%);
+  margin: 12px auto 0;
+  padding: 0;
+  list-style: none;
+  color: var(--pf-ink);
+  font-size: 13px;
+  line-height: 1.25;
+}
+.pf .pf-colour-key li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 0;
+}
+.pf .pf-colour-key .pf-tile {
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  box-shadow: none;
+}
+.pf .pf-colour-key .pf-tile::after,
+.pf.pf-contrast .pf-colour-key .pf-tile::after { bottom: auto; top: 50%; }
+.pf .pf-colour-key .pf-tile.correct::after { transform: translate(-50%, -50%); }
+.pf .pf-colour-key .pf-tile.present::after { transform: translate(-50%, -50%); width: 14px; }
+.pf .pf-colour-key .pf-tile.absent::after { transform: translate(-50%, -50%); }
+.pf.pf-contrast .pf-colour-key .pf-tile.absent::after { transform: translate(-50%, -50%) rotate(-45deg); }
+.pf.pf-contrast .pf-colour-key { color: #000; font-weight: 600; }
+@media (max-width: 560px) {
+  .pf .pf-colour-key { grid-template-columns: 0.95fr 1.3fr 1.05fr; gap: 5px; }
+  .pf .pf-colour-key li { justify-content: flex-start; gap: 5px; }
+  .pf .pf-colour-key .pf-tile { flex-basis: 24px; width: 24px; height: 24px; }
+  .pf .pf-keys { margin-top: 14px; }
+}
+@media (max-width: 350px) {
+  .pf .pf-colour-key li { flex-direction: column; align-items: center; justify-content: flex-start; text-align: center; }
+}
+
+.game-switch [data-tab-done] {
+  margin-left: 6px;
+  letter-spacing: 0;
+}
