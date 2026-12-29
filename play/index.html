@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Play &amp; Win · Perfect for Pockets</title>
-  <meta name="description" content="Play three pocket games on Perfect for Pockets: a five-letter word game, a mini crossword, and sudoku. Crack one to enter the monthly book draw.">
+  <meta name="description" content="Play three pocket games on Perfect for Pockets: Pocket Word, a mini crossword, and sudoku. Crack one to enter the monthly book draw.">
   <link rel="canonical" href="https://perfectforpockets.com/play/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Perfect for Pockets">
   <meta property="og:locale" content="en_AU">
   <meta property="og:title" content="Play &amp; Win · Perfect for Pockets">
-  <meta property="og:description" content="Play three pocket games on Perfect for Pockets: a five-letter word game, a mini crossword, and sudoku. Crack one to enter the monthly book draw.">
+  <meta property="og:description" content="Play three pocket games on Perfect for Pockets: Pocket Word, a mini crossword, and sudoku. Crack one to enter the monthly book draw.">
   <meta property="og:url" content="https://perfectforpockets.com/play/">
   <meta property="og:image" content="https://perfectforpockets.com/covers/shack-life.jpg">
   <meta property="og:image:type" content="image/jpeg">
@@ -20,6 +20,7 @@
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="../logo/pockets-woven-logo.png">
   <link rel="stylesheet" href="../styles.css?v=20261229d">
+  <link rel="stylesheet" href="pocket-word.css?v=20261230b">
 </head>
 <body class="play-page">
   <a class="skip" href="#main">Skip to content</a>
@@ -101,9 +102,9 @@
     <section class="play-hero">
       <p class="eyebrow">Play &amp; Win</p>
       <h1>Three pocket games</h1>
-      <p class="lead">A five-letter word game, a mini crossword, and sudoku. Crack any one and you can enter the monthly book draw.</p>
+      <p class="lead">Pocket Word, a mini crossword, and sudoku. Crack any one and you can enter the monthly book draw.</p>
       <div class="play-progress" data-progress aria-live="polite">
-        <span data-progress-game="wordle">Word game</span>
+        <span data-progress-game="wordle">Pocket Word</span>
         <span data-progress-game="crossword">Crossword</span>
         <span data-progress-game="sudoku">Sudoku</span>
         <p data-progress-count>0 of 3 cracked today</p>
@@ -111,18 +112,103 @@
     </section>
 
     <div class="game-switch" role="tablist" aria-label="Choose a game">
-      <button class="tab" type="button" role="tab" data-game="wordle" aria-selected="true">Word game</button>
+      <button class="tab" type="button" role="tab" data-game="wordle" aria-selected="true">Pocket Word</button>
       <button class="tab" type="button" role="tab" data-game="crossword" aria-selected="false">Crossword</button>
       <button class="tab" type="button" role="tab" data-game="sudoku" aria-selected="false">Sudoku</button>
     </div>
 
-    <section class="game-panel" data-panel="wordle" role="tabpanel">
-      <div class="game-toolbar">
-        <p data-wordle-status>Guess the five-letter word in six tries.</p>
-        <button class="btn ghost" type="button" data-wordle-new>New Word</button>
+    <section class="game-panel pf" data-panel="wordle" role="tabpanel" aria-labelledby="pf-title">
+      <div class="pf-head">
+        <div class="pf-heading">
+          <p class="eyebrow">Daily five-letter word</p>
+          <h2 id="pf-title">Pocket Word</h2>
+          <p class="pf-sub">One word a day, the same for everyone. Six guesses to crack it.</p>
+        </div>
+        <div class="pf-tools">
+          <p class="pf-day" data-pf-day></p>
+          <button class="pf-tool" type="button" data-pf-help aria-haspopup="dialog">How to play</button>
+          <button class="pf-tool" type="button" data-pf-stats-open aria-haspopup="dialog">Stats</button>
+          <button class="pf-tool" type="button" data-pf-contrast aria-pressed="false">High contrast</button>
+        </div>
       </div>
-      <div class="wordle-board" data-wordle-board aria-label="Five-letter word game board"></div>
-      <div class="wordle-keys" data-wordle-keys></div>
+      <p class="pf-status" data-wordle-status role="status" aria-live="polite">Guess the five-letter word in six tries.</p>
+      <div class="pf-stage">
+        <div class="wordle-board pf-board" data-wordle-board role="group" aria-label="Pocket Word board"></div>
+        <div class="pf-stamp" data-pf-stamp aria-hidden="true" hidden><span>Solved</span></div>
+        <div class="pf-confetti" data-pf-confetti aria-hidden="true"></div>
+      </div>
+      <div class="wordle-keys pf-keys" data-wordle-keys aria-label="Pocket Word keyboard"></div>
+      <p class="pf-legend" aria-hidden="true">
+        <span><i class="pf-swatch hit"></i>Right spot</span>
+        <span><i class="pf-swatch near"></i>In the word</span>
+        <span><i class="pf-swatch miss"></i>Not in the word</span>
+      </p>
+
+      <div class="pf-result" data-pf-result hidden>
+        <div class="pf-result-main">
+          <p class="eyebrow" data-pf-result-kicker>Pocket Word</p>
+          <h3 data-pf-result-title></h3>
+          <p class="pf-result-answer" data-pf-result-answer></p>
+          <dl class="pf-stats" data-pf-stats>
+            <div><dt>Played</dt><dd data-pf-stat="played">0</dd></div>
+            <div><dt>Win %</dt><dd data-pf-stat="winpct">0</dd></div>
+            <div><dt>Streak</dt><dd data-pf-stat="streak">0</dd></div>
+            <div><dt>Best streak</dt><dd data-pf-stat="max">0</dd></div>
+          </dl>
+          <div class="pf-dist" data-pf-dist aria-label="Guess distribution"></div>
+          <div class="pf-next">
+            <p>Come back tomorrow for a new word</p>
+            <p class="pf-countdown" data-pf-countdown aria-live="off">--:--:--</p>
+          </div>
+          <div class="pf-result-actions">
+            <button class="btn" type="button" data-pf-share>Share result</button>
+            <button class="btn ghost" type="button" data-pf-draw hidden>Enter the monthly draw</button>
+          </div>
+          <p class="pf-share-status" data-pf-share-status role="status" aria-live="polite"></p>
+        </div>
+        <aside class="pf-plug" data-pf-plug aria-label="Pocket puzzle books">
+          <p class="pf-plug-title">Love this? Keep a puzzle in your pocket</p>
+          <a class="pf-plug-link" data-pf-plug-link href="https://www.amazon.com.au/dp/B0HPKBFD4S" target="_blank" rel="noopener">
+            <img data-pf-plug-img src="../covers/offshore-notebook.jpg" alt="Cover of Offshore notebook" width="327" height="500">
+          </a>
+          <p class="pf-plug-name" data-pf-plug-name>Offshore notebook</p>
+          <a class="pf-plug-buy" data-pf-plug-buy href="https://www.amazon.com.au/dp/B0HPKBFD4S" target="_blank" rel="noopener">See it on Amazon</a>
+        </aside>
+      </div>
+
+      <div class="pf-dialog" data-pf-help-dialog hidden>
+        <div class="pf-dialog-card" role="dialog" aria-modal="true" aria-labelledby="pf-help-title">
+          <button class="pf-dialog-close" type="button" data-pf-dialog-close aria-label="Close">×</button>
+          <p class="eyebrow">Pocket Word</p>
+          <h3 id="pf-help-title">How to play</h3>
+          <p>Guess the five-letter word in six tries. After each guess, every tile shows a clue:</p>
+          <ul class="pf-help-list">
+            <li><i class="pf-swatch hit">A</i><span><strong>Right spot.</strong> The letter is in the word and in this spot.</span></li>
+            <li><i class="pf-swatch near">B</i><span><strong>In the word.</strong> The letter is in the word, but in another spot.</span></li>
+            <li><i class="pf-swatch miss">C</i><span><strong>Not in the word.</strong> The letter isn't in today's word.</span></li>
+          </ul>
+          <p>A new word arrives every day at midnight.</p>
+        </div>
+      </div>
+
+      <div class="pf-dialog" data-pf-stats-dialog hidden>
+        <div class="pf-dialog-card" role="dialog" aria-modal="true" aria-labelledby="pf-stats-title">
+          <button class="pf-dialog-close" type="button" data-pf-dialog-close aria-label="Close">×</button>
+          <p class="eyebrow">Pocket Word</p>
+          <h3 id="pf-stats-title">Your stats</h3>
+          <dl class="pf-stats" data-pf-stats>
+            <div><dt>Played</dt><dd data-pf-stat="played">0</dd></div>
+            <div><dt>Win %</dt><dd data-pf-stat="winpct">0</dd></div>
+            <div><dt>Streak</dt><dd data-pf-stat="streak">0</dd></div>
+            <div><dt>Best streak</dt><dd data-pf-stat="max">0</dd></div>
+          </dl>
+          <div class="pf-dist" data-pf-dist aria-label="Guess distribution"></div>
+          <div class="pf-next" data-pf-stats-next hidden>
+            <p>Come back tomorrow for a new word</p>
+            <p class="pf-countdown" data-pf-countdown>--:--:--</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="game-panel" data-panel="crossword" role="tabpanel" hidden>
@@ -234,6 +320,7 @@
   <script src="../puzzle.js?v=20261230a"></script>
   <script src="../site.js?v=20261230a"></script>
   <script src="../entry-forms.js?v=20261229c"></script>
-  <script src="../play.js?v=20261230a"></script>
+  <script src="pocket-word-words.js?v=20261230d"></script>
+  <script src="../play.js?v=20261230d"></script>
 </body>
 </html>

@@ -135,19 +135,93 @@
   }
   $all("[data-game]").forEach((btn) => btn.addEventListener("click", () => showGame(btn.getAttribute("data-game"))));
 
-  /* Five-letter word game */
+  /* Pocket Word: daily five-letter word game.
+     One word per day, the same for everyone, chosen from the date in the
+     Australia/Perth timezone (UTC+8 all year, no daylight saving). */
   const wordleBoard = $("[data-wordle-board]");
   const wordleKeys = $("[data-wordle-keys]");
   const wordleStatus = $("[data-wordle-status]");
+  const pfPanel = $('[data-panel="wordle"]');
+  const PF_WORDS = window.PocketFiveWords || { answers: ANSWERS, guesses: [] };
+  const PF_ANSWERS = PF_WORDS.answers;
+  const PF_VALID = new Set(PF_ANSWERS.concat(PF_WORDS.guesses));
+  const PF_ROWS = 6;
+  const PF_FLIP_STEP = 260; /* ms between tiles starting their flip */
+  const PF_FLIP_HALF = 230; /* ms for half a flip */
+  const PF_STATE_KEY = "pfp-pocket-five-state";
+  const PF_STATS_KEY = "pfp-pocket-five-stats";
+  const PF_PREFS_KEY = "pfp-pocket-five-prefs";
+  /* Launch day (date in Australia/Perth) is puzzle No. 1. */
+  const LAUNCH_DATE = "2026-12-30";
+  const PF_EPOCH = (function () {
+    const d = LAUNCH_DATE.split("-").map(Number);
+    return Date.UTC(d[0], d[1] - 1, d[2]);
+  })();
+  const PF_LABEL = { correct: "right spot", present: "in the word, wrong spot", absent: "not in the word" };
+  /* Only books live on Amazon whose own site page lists 4 × 6 pocket size and whose cover has no puzzle count. */
+  const PF_BOOKS = [
+    { name: "Offshore notebook", cover: "../covers/offshore-notebook.jpg", url: "https://www.amazon.com.au/dp/B0HPKBFD4S", w: 327, h: 500 }
+  ];
+
+  let pfDay = "";
   let answer = "";
   let guesses = [];
   let current = "";
   let wordleOver = false;
+  let pfWon = false;
+  let pfBusy = false;
+  let pfPlugTimer = null;
+  let pfPlugIndex = 0;
   const keyState = {};
+  const pfTiles = [];
+  const pfRows = [];
 
-  function pickWord(except) {
-    const pool = ANSWERS.filter((word) => word !== except);
-    return pool[Math.floor(Math.random() * pool.length)];
+  function pfNow() {
+    return window.PocketFiveTestNow ? new Date(window.PocketFiveTestNow) : new Date();
+  }
+  function pfPerthParts(date) {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Australia/Perth",
+      year: "numeric", month: "2-digit", day: "2-digit",
+      hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+    }).formatToParts(date || pfNow());
+    const out = {};
+    parts.forEach((p) => { out[p.type] = p.value; });
+    return out;
+  }
+  function pfPerthKey(date) {
+    const p = pfPerthParts(date);
+    return p.year + "-" + p.month + "-" + p.day;
+  }
+  function pfDayNumber(key) {
+    const bits = key.split("-").map(Number);
+    return Math.round((Date.UTC(bits[0], bits[1] - 1, bits[2]) - PF_EPOCH) / 86400000) + 1;
+  }
+  function pfPrevKey(key) {
+    const bits = key.split("-").map(Number);
+    const d = new Date(Date.UTC(bits[0], bits[1] - 1, bits[2]) - 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+  function pfHash(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16; h = Math.imul(h, 2246822507);
+    h ^= h >>> 13; h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return h >>> 0;
+  }
+  function pfAnswerFor(key) {
+    return PF_ANSWERS[pfHash("pocket-five:" + key) % PF_ANSWERS.length];
+  }
+  function pfSecondsToMidnight() {
+    const p = pfPerthParts();
+    return 86400 - (Number(p.hour) * 3600 + Number(p.minute) * 60 + Number(p.second));
+  }
+  function pfReducedMotion() {
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
   function scoreGuess(guess, target) {
     const marks = Array(5).fill("absent");
@@ -165,25 +239,51 @@
     }
     return marks;
   }
-  function renderWordle() {
+
+  /* Board */
+  function pfBuildBoard() {
     wordleBoard.innerHTML = "";
-    for (let r = 0; r < 6; r++) {
+    pfTiles.length = 0;
+    pfRows.length = 0;
+    for (let r = 0; r < PF_ROWS; r++) {
       const row = document.createElement("div");
-      row.className = "wordle-row";
-      const guess = guesses[r];
-      const text = guess ? guess.word : (r === guesses.length ? current : "");
-      const marks = guess ? guess.marks : null;
+      row.className = "wordle-row pf-row";
+      row.setAttribute("role", "group");
+      const tiles = [];
       for (let c = 0; c < 5; c++) {
-        const cell = document.createElement("span");
-        cell.className = "wordle-cell" + (marks ? " " + marks[c] : "");
-        cell.textContent = text[c] || "";
-        row.appendChild(cell);
+        const tile = document.createElement("span");
+        tile.className = "wordle-cell pf-tile";
+        const face = document.createElement("span");
+        face.className = "pf-face";
+        tile.appendChild(face);
+        row.appendChild(tile);
+        tiles.push({ tile: tile, face: face });
       }
       wordleBoard.appendChild(row);
+      pfRows.push(row);
+      pfTiles.push(tiles);
     }
+  }
+  function pfSetTile(r, c, letter, mark) {
+    const t = pfTiles[r][c];
+    t.face.textContent = letter || "";
+    t.tile.className = "wordle-cell pf-tile" + (letter ? " filled" : "") + (mark ? " revealed " + mark : "");
+    t.tile.setAttribute("aria-label", letter ? letter + (mark ? ", " + PF_LABEL[mark] : "") : "empty");
+  }
+  function renderWordle() {
+    for (let r = 0; r < PF_ROWS; r++) {
+      const guess = guesses[r];
+      const text = guess ? guess.word : (r === guesses.length ? current : "");
+      for (let c = 0; c < 5; c++) pfSetTile(r, c, text[c] || "", guess ? guess.marks[c] : null);
+    }
+    pfPaintKeyboard();
+  }
+  function pfPaintKeyboard() {
     $all("button", wordleKeys).forEach((btn) => {
-      const state = keyState[btn.getAttribute("data-key")];
+      const key = btn.getAttribute("data-key");
+      const state = keyState[key];
       btn.className = state || "";
+      if (/^[A-Z]$/.test(key)) btn.setAttribute("aria-label", key + (state ? ", " + PF_LABEL[state] : ""));
     });
   }
   function paintKeys(guess, marks) {
@@ -193,50 +293,392 @@
       if (!prev || rank[marks[i]] > rank[prev]) keyState[guess[i]] = marks[i];
     }
   }
-  function submitWordle() {
-    if (wordleOver) return;
-    if (current.length !== 5) { wordleStatus.textContent = "Need five letters."; return; }
-    if (!ALLOWED.has(current)) { wordleStatus.textContent = "Not in the pocket word list."; return; }
-    const marks = scoreGuess(current, answer);
-    guesses.push({ word: current, marks: marks });
-    paintKeys(current, marks);
-    current = "";
-    if (marks.every((mark) => mark === "correct")) {
-      wordleOver = true;
-      wordleStatus.textContent = "Cracked it. The word was " + answer + ".";
-      markDone("wordle");
-      openDraw("Word game");
-    } else if (guesses.length >= 6) {
-      wordleOver = true;
-      wordleStatus.textContent = "Out of guesses. The word was " + answer + ".";
+
+  /* Storage */
+  function pfSaveState() {
+    try {
+      saveJSON(PF_STATE_KEY, { day: pfDay, guesses: guesses.map((g) => g.word), done: wordleOver, won: pfWon });
+    } catch (err) { /* Storage may be unavailable; the game still plays. */ }
+  }
+  function pfStats() {
+    const s = loadJSON(PF_STATS_KEY, null) || {};
+    return {
+      played: Number(s.played) || 0,
+      wins: Number(s.wins) || 0,
+      streak: Number(s.streak) || 0,
+      max: Number(s.max) || 0,
+      dist: Array.isArray(s.dist) && s.dist.length === 6 ? s.dist.map((n) => Number(n) || 0) : [0, 0, 0, 0, 0, 0],
+      lastWin: typeof s.lastWin === "string" ? s.lastWin : "",
+      lastPlayed: typeof s.lastPlayed === "string" ? s.lastPlayed : ""
+    };
+  }
+  function pfRecordResult(won) {
+    const s = pfStats();
+    if (s.lastPlayed === pfDay) return;
+    s.played += 1;
+    s.lastPlayed = pfDay;
+    if (won) {
+      s.wins += 1;
+      s.streak = s.lastWin === pfPrevKey(pfDay) ? s.streak + 1 : 1;
+      s.max = Math.max(s.max, s.streak);
+      s.lastWin = pfDay;
+      s.dist[guesses.length - 1] += 1;
     } else {
-      wordleStatus.textContent = "Guess " + (guesses.length + 1) + " of 6.";
+      s.streak = 0;
+    }
+    try { saveJSON(PF_STATS_KEY, s); } catch (err) { /* ignore */ }
+  }
+  function pfLiveStreak(s) {
+    if (!s.lastWin) return 0;
+    if (s.lastWin === pfDay || s.lastWin === pfPrevKey(pfDay)) return s.streak;
+    return 0;
+  }
+
+  /* Status line */
+  let pfStatusTimer = null;
+  function pfSetStatus(text, tone) {
+    if (!wordleStatus) return;
+    wordleStatus.textContent = text;
+    wordleStatus.classList.toggle("warn", tone === "warn");
+    clearTimeout(pfStatusTimer);
+    if (tone === "warn") {
+      pfStatusTimer = setTimeout(() => { wordleStatus.classList.remove("warn"); }, 1600);
+    }
+  }
+  function pfDefaultStatus() {
+    if (wordleOver) return pfWon ? "Solved in " + guesses.length + (guesses.length === 1 ? " guess." : " guesses.") : "Out of guesses. The word was " + answer + ".";
+    if (guesses.length) return "Guess " + (guesses.length + 1) + " of 6.";
+    return "Guess the five-letter word in six tries.";
+  }
+  function pfShakeRow(message) {
+    pfSetStatus(message, "warn");
+    const row = pfRows[Math.min(guesses.length, PF_ROWS - 1)];
+    if (!row) return;
+    row.classList.remove("shake");
+    void row.offsetWidth;
+    row.classList.add("shake");
+    setTimeout(() => row.classList.remove("shake"), 600);
+  }
+
+  /* Play */
+  function submitWordle() {
+    if (wordleOver || pfBusy) return;
+    if (pfCheckDay()) return;
+    if (current.length !== 5) { pfShakeRow("Need five letters."); return; }
+    if (!PF_VALID.has(current)) { pfShakeRow("Not in our word list."); return; }
+    const word = current;
+    const marks = scoreGuess(word, answer);
+    const rowIndex = guesses.length;
+    guesses.push({ word: word, marks: marks });
+    current = "";
+    const won = marks.every((mark) => mark === "correct");
+    const lost = !won && guesses.length >= PF_ROWS;
+    pfSaveState();
+    pfRevealRow(rowIndex, word, marks, () => {
+      paintKeys(word, marks);
+      pfPaintKeyboard();
+      if (won || lost) {
+        wordleOver = true;
+        pfWon = won;
+        pfSaveState();
+        pfRecordResult(won);
+        pfSetStatus(pfDefaultStatus());
+        if (won) {
+          markDone("wordle");
+          pfCelebrate(() => {
+            pfShowResult();
+            openDraw("Word game");
+          });
+        } else {
+          setTimeout(pfShowResult, pfReducedMotion() ? 0 : 350);
+        }
+      } else {
+        pfSetStatus(pfDefaultStatus());
+      }
+    });
+  }
+  function pfRevealRow(rowIndex, word, marks, done) {
+    const reduced = pfReducedMotion();
+    pfBusy = true;
+    for (let c = 0; c < 5; c++) {
+      const t = pfTiles[rowIndex][c];
+      if (reduced) {
+        pfSetTile(rowIndex, c, word[c], marks[c]);
+        continue;
+      }
+      setTimeout(() => {
+        t.tile.classList.add("flip");
+        setTimeout(() => { pfSetTile(rowIndex, c, word[c], marks[c]); t.tile.classList.add("flip"); }, PF_FLIP_HALF);
+        setTimeout(() => { t.tile.classList.remove("flip"); }, PF_FLIP_HALF * 2);
+      }, c * PF_FLIP_STEP);
+    }
+    const total = reduced ? 0 : (4 * PF_FLIP_STEP + PF_FLIP_HALF * 2 + 40);
+    setTimeout(() => { pfBusy = false; done(); }, total);
+  }
+  function typeWordle(key) {
+    if (pfCheckDay()) return;
+    if (wordleOver || pfBusy) return;
+    if (key === "ENTER") { submitWordle(); return; }
+    if (key === "BACK") current = current.slice(0, -1);
+    else if (/^[A-Z]$/.test(key) && current.length < 5) {
+      current += key;
+      const t = pfTiles[guesses.length] && pfTiles[guesses.length][current.length - 1];
+      renderWordle();
+      if (t && !pfReducedMotion()) {
+        t.tile.classList.remove("pop");
+        void t.tile.offsetWidth;
+        t.tile.classList.add("pop");
+      }
+      return;
     }
     renderWordle();
   }
-  function typeWordle(key) {
-    if (wordleOver) return;
-    if (key === "ENTER") submitWordle();
-    else if (key === "BACK") current = current.slice(0, -1);
-    else if (/^[A-Z]$/.test(key) && current.length < 5) current += key;
-    renderWordle();
+
+  /* Win moment: SOLVED stamp and light confetti */
+  function pfCelebrate(done) {
+    const stamp = $("[data-pf-stamp]", pfPanel);
+    const reduced = pfReducedMotion();
+    if (stamp) {
+      stamp.hidden = false;
+      stamp.classList.remove("slam");
+      void stamp.offsetWidth;
+      stamp.classList.add("slam");
+    }
+    if (!reduced) pfConfetti();
+    setTimeout(done, reduced ? 500 : 1500);
+  }
+  function pfConfetti() {
+    const box = $("[data-pf-confetti]", pfPanel);
+    if (!box) return;
+    box.innerHTML = "";
+    const colors = ["#1c2542", "#a8323f", "#c4a574", "#1a1a1a", "#cf4b59"];
+    for (let i = 0; i < 28; i++) {
+      const bit = document.createElement("i");
+      bit.style.left = (4 + Math.random() * 92) + "%";
+      bit.style.background = colors[i % colors.length];
+      bit.style.animationDelay = (Math.random() * 250) + "ms";
+      bit.style.setProperty("--dx", (Math.random() * 80 - 40) + "px");
+      bit.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg");
+      if (i % 3 === 0) bit.className = "round";
+      box.appendChild(bit);
+    }
+    setTimeout(() => { box.innerHTML = ""; }, 2600);
+  }
+
+  /* Result card, stats, share, book plug */
+  function pfRenderStats() {
+    const s = pfStats();
+    const values = {
+      played: String(s.played),
+      winpct: String(s.played ? Math.round((s.wins / s.played) * 100) : 0),
+      streak: String(pfLiveStreak(s)),
+      max: String(s.max)
+    };
+    $all("[data-pf-stat]", pfPanel).forEach((el) => { el.textContent = values[el.getAttribute("data-pf-stat")]; });
+    $all("[data-pf-dist]", pfPanel).forEach((box) => {
+      box.innerHTML = "";
+      const top = Math.max.apply(null, s.dist.concat([1]));
+      for (let i = 0; i < 6; i++) {
+        const line = document.createElement("div");
+        line.className = "pf-dist-row";
+        const n = document.createElement("span");
+        n.className = "pf-dist-n";
+        n.textContent = String(i + 1);
+        const bar = document.createElement("span");
+        bar.className = "pf-dist-bar" + (pfWon && guesses.length === i + 1 ? " today" : "");
+        bar.style.width = Math.max(8, Math.round((s.dist[i] / top) * 100)) + "%";
+        bar.textContent = String(s.dist[i]);
+        line.appendChild(n);
+        line.appendChild(bar);
+        line.setAttribute("aria-label", (i + 1) + (i === 0 ? " guess: " : " guesses: ") + s.dist[i]);
+        box.appendChild(line);
+      }
+    });
+  }
+  function pfShowResult() {
+    const card = $("[data-pf-result]", pfPanel);
+    if (!card || !wordleOver) return;
+    $("[data-pf-result-kicker]", card).textContent = "Pocket Word · No. " + pfDayNumber(pfDay);
+    $("[data-pf-result-title]", card).textContent = pfWon
+      ? (["Genius", "Splendid", "Impressive", "Lovely", "Nicely done", "Just in time"][guesses.length - 1] || "Solved")
+      : "So close!";
+    const ans = $("[data-pf-result-answer]", card);
+    ans.textContent = "";
+    if (pfWon) {
+      ans.textContent = "You cracked " + answer + " in " + guesses.length + (guesses.length === 1 ? " guess." : " guesses.");
+    } else {
+      ans.appendChild(document.createTextNode("Today's word was "));
+      const strong = document.createElement("strong");
+      strong.textContent = answer;
+      ans.appendChild(strong);
+      ans.appendChild(document.createTextNode("."));
+    }
+    const drawBtn = $("[data-pf-draw]", card);
+    if (drawBtn) drawBtn.hidden = !(pfWon && modal && modal.hidden);
+    pfRenderStats();
+    pfPickPlug();
+    card.hidden = false;
+    pfStartPlugRotation();
+    pfTickCountdown();
+  }
+  function pfShareText() {
+    const sym = { correct: "●", present: "◐", absent: "○" };
+    const lines = guesses.map((g) => g.marks.map((m) => sym[m]).join(""));
+    return "Pocket Word · No. " + pfDayNumber(pfDay) + " · " + (pfWon ? guesses.length + "/6" : "X/6") + "\n\n" + lines.join("\n") + "\n\nperfectforpockets.com/play";
+  }
+  function pfShare() {
+    const text = pfShareText();
+    const status = $("[data-pf-share-status]", pfPanel);
+    function ok() { if (status) status.textContent = "Result copied. Paste it anywhere."; }
+    function fallback() {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      let copied = false;
+      try { copied = document.execCommand("copy"); } catch (err) { copied = false; }
+      document.body.removeChild(ta);
+      if (copied) ok();
+      else if (status) status.textContent = "Couldn't copy. Your result: " + text.replace(/\n+/g, " ");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback);
+    else fallback();
+  }
+  function pfPickPlug() {
+    pfPlugIndex = ((pfDayNumber(pfDay) - 1) % PF_BOOKS.length + PF_BOOKS.length) % PF_BOOKS.length;
+    pfShowPlug(pfPlugIndex);
+  }
+  function pfShowPlug(i) {
+    const book = PF_BOOKS[i % PF_BOOKS.length];
+    const img = $("[data-pf-plug-img]", pfPanel);
+    const link = $("[data-pf-plug-link]", pfPanel);
+    const buy = $("[data-pf-plug-buy]", pfPanel);
+    const name = $("[data-pf-plug-name]", pfPanel);
+    if (!img) return;
+    img.src = book.cover;
+    img.alt = "Cover of " + book.name;
+    img.width = book.w;
+    img.height = book.h;
+    link.href = book.url;
+    link.setAttribute("aria-label", book.name + " on Amazon");
+    buy.href = book.url;
+    name.textContent = book.name;
+  }
+  function pfStartPlugRotation() {
+    clearInterval(pfPlugTimer);
+    pfPlugTimer = null;
+    if (PF_BOOKS.length < 2 || pfReducedMotion()) return;
+    pfPlugTimer = setInterval(() => {
+      const card = $("[data-pf-result]", pfPanel);
+      if (!card || card.hidden || document.hidden) return;
+      const plug = $("[data-pf-plug]", pfPanel);
+      if (plug && plug.matches(":hover")) return;
+      pfPlugIndex = (pfPlugIndex + 1) % PF_BOOKS.length;
+      const img = $("[data-pf-plug-img]", pfPanel);
+      if (img) {
+        img.classList.add("swap");
+        setTimeout(() => { pfShowPlug(pfPlugIndex); img.classList.remove("swap"); }, 300);
+      } else pfShowPlug(pfPlugIndex);
+    }, 6000);
+  }
+  function pfTickCountdown() {
+    let secs = pfSecondsToMidnight();
+    if (secs >= 86400) secs = 0;
+    const hh = String(Math.floor(secs / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((secs % 3600) / 60)).padStart(2, "0");
+    const ss = String(secs % 60).padStart(2, "0");
+    $all("[data-pf-countdown]", pfPanel).forEach((el) => { el.textContent = hh + ":" + mm + ":" + ss; });
+  }
+
+  /* Dialogs */
+  let pfDialogOpener = null;
+  function pfOpenDialog(sel, opener) {
+    const dlg = $(sel, pfPanel);
+    if (!dlg) return;
+    pfDialogOpener = opener || null;
+    pfRenderStats();
+    const next = $("[data-pf-stats-next]", dlg);
+    if (next) next.hidden = !wordleOver;
+    pfTickCountdown();
+    dlg.hidden = false;
+    const close = $("[data-pf-dialog-close]", dlg);
+    if (close) close.focus({ preventScroll: true });
+  }
+  let pfPointerClose = false;
+  function pfCloseDialogs() {
+    let closed = false;
+    $all(".pf-dialog", pfPanel).forEach((dlg) => { if (!dlg.hidden) { dlg.hidden = true; closed = true; } });
+    /* Return focus to the button that opened the dialog for keyboard users;
+       after a mouse click or tap, leave focus free so Enter submits guesses. */
+    if (closed && pfDialogOpener && !pfPointerClose) pfDialogOpener.focus({ preventScroll: true });
+    if (closed && pfPointerClose && document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    pfPointerClose = false;
+    return closed;
+  }
+  function pfDialogOpen() {
+    return $all(".pf-dialog", pfPanel).some((dlg) => !dlg.hidden);
+  }
+
+  /* Day handling */
+  function pfCheckDay() {
+    const today = pfPerthKey();
+    if (today === pfDay) return false;
+    startWordle();
+    return true;
+  }
+  function pfSetDayLabel() {
+    const el = $("[data-pf-day]", pfPanel);
+    if (el) el.textContent = "No. " + pfDayNumber(pfDay);
   }
   function startWordle() {
-    answer = pickWord(answer);
+    pfDay = pfPerthKey();
+    answer = pfAnswerFor(pfDay);
     guesses = [];
     current = "";
     wordleOver = false;
+    pfWon = false;
+    pfBusy = false;
     Object.keys(keyState).forEach((key) => delete keyState[key]);
-    wordleStatus.textContent = "Guess the five-letter word in six tries.";
+    const saved = loadJSON(PF_STATE_KEY, null);
+    if (saved && saved.day === pfDay && Array.isArray(saved.guesses)) {
+      saved.guesses.slice(0, PF_ROWS).forEach((word) => {
+        if (typeof word !== "string" || !/^[A-Z]{5}$/.test(word)) return;
+        const marks = scoreGuess(word, answer);
+        guesses.push({ word: word, marks: marks });
+        paintKeys(word, marks);
+      });
+      const won = guesses.some((g) => g.marks.every((m) => m === "correct"));
+      if (won || guesses.length >= PF_ROWS) {
+        wordleOver = true;
+        pfWon = won;
+      }
+    }
+    const card = $("[data-pf-result]", pfPanel);
+    if (card) card.hidden = true;
+    const stamp = $("[data-pf-stamp]", pfPanel);
+    if (stamp) { stamp.hidden = !pfWon; stamp.classList.remove("slam"); }
+    pfSetDayLabel();
+    pfSetStatus(pfDefaultStatus());
     renderWordle();
+    if (wordleOver) {
+      pfRecordResult(pfWon);
+      pfShowResult();
+    }
   }
-  if (wordleBoard) {
-    ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].forEach((row, idx) => {
+
+  if (wordleBoard && pfPanel) {
+    pfBuildBoard();
+    const rows = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"];
+    rows.forEach((row, idx) => {
       const line = document.createElement("div");
-      line.className = "wordle-key-row";
+      line.className = "wordle-key-row pf-key-row";
       if (idx === 2) {
         const enter = document.createElement("button");
         enter.type = "button";
+        enter.className = "wide";
         enter.textContent = "Enter";
         enter.setAttribute("data-key", "ENTER");
         enter.addEventListener("click", () => typeWordle("ENTER"));
@@ -247,21 +689,74 @@
         btn.type = "button";
         btn.textContent = ch;
         btn.setAttribute("data-key", ch);
+        btn.setAttribute("aria-label", ch);
         btn.addEventListener("click", () => typeWordle(ch));
         line.appendChild(btn);
       });
       if (idx === 2) {
         const back = document.createElement("button");
         back.type = "button";
-        back.textContent = "Back";
+        back.className = "wide";
+        back.textContent = "⌫";
         back.setAttribute("data-key", "BACK");
+        back.setAttribute("aria-label", "Backspace");
         back.addEventListener("click", () => typeWordle("BACK"));
         line.appendChild(back);
       }
       wordleKeys.appendChild(line);
     });
-    $("[data-wordle-new]").addEventListener("click", startWordle);
+
+    const prefs = loadJSON(PF_PREFS_KEY, {}) || {};
+    const contrastBtn = $("[data-pf-contrast]", pfPanel);
+    function pfApplyContrast(on) {
+      pfPanel.classList.toggle("pf-contrast", Boolean(on));
+      if (contrastBtn) contrastBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    pfApplyContrast(prefs.contrast);
+    if (contrastBtn) contrastBtn.addEventListener("click", () => {
+      const on = !pfPanel.classList.contains("pf-contrast");
+      pfApplyContrast(on);
+      try { saveJSON(PF_PREFS_KEY, { contrast: on }); } catch (err) { /* ignore */ }
+    });
+    const helpBtn = $("[data-pf-help]", pfPanel);
+    const statsBtn = $("[data-pf-stats-open]", pfPanel);
+    if (helpBtn) helpBtn.addEventListener("click", () => pfOpenDialog("[data-pf-help-dialog]", helpBtn));
+    if (statsBtn) statsBtn.addEventListener("click", () => pfOpenDialog("[data-pf-stats-dialog]", statsBtn));
+    $all("[data-pf-dialog-close]", pfPanel).forEach((btn) => btn.addEventListener("click", (event) => { pfPointerClose = event.detail > 0; pfCloseDialogs(); }));
+    $all(".pf-dialog", pfPanel).forEach((dlg) => dlg.addEventListener("click", (event) => { if (event.target === dlg) { pfPointerClose = true; pfCloseDialogs(); } }));
+    /* A mouse click or tap on a toolbar button leaves focus on it, which would
+       make the next physical Enter re-press that button instead of submitting
+       the guess. Release focus after pointer use only; keyboard focus stays. */
+    $all(".pf-tool", pfPanel).forEach((btn) => btn.addEventListener("pointerup", () => {
+      setTimeout(() => { if (!pfDialogOpen() && document.activeElement === btn) btn.blur(); }, 0);
+    }));
+    const shareBtn = $("[data-pf-share]", pfPanel);
+    if (shareBtn) shareBtn.addEventListener("click", pfShare);
+    const drawBtn = $("[data-pf-draw]", pfPanel);
+    if (drawBtn) drawBtn.addEventListener("click", () => openDraw("Word game"));
+    if (modal) {
+      const syncDrawBtn = () => { if (drawBtn) drawBtn.hidden = !(pfWon && modal.hidden); };
+      $all("[data-draw-close]", modal).forEach((btn) => btn.addEventListener("click", () => setTimeout(syncDrawBtn, 0)));
+      modal.addEventListener("click", () => setTimeout(syncDrawBtn, 0));
+    }
+
     startWordle();
+    setInterval(() => {
+      pfTickCountdown();
+      if (pfPerthKey() !== pfDay) {
+        startWordle();
+      }
+    }, 1000);
+
+    window.PocketFive = {
+      dayKey: pfPerthKey,
+      answerFor: pfAnswerFor,
+      scoreGuess: scoreGuess,
+      answers: PF_ANSWERS,
+      validCount: PF_VALID.size,
+      shareText: pfShareText,
+      state: function () { return { day: pfDay, answer: answer, guesses: guesses.map((g) => g.word), over: wordleOver, won: pfWon }; }
+    };
   }
 
   /* Crossword */
@@ -567,8 +1062,25 @@
     const tag = (event.target && event.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
     if (game === "wordle") {
-      if (event.key === "Enter") { event.preventDefault(); typeWordle("ENTER"); }
+      /* Pocket Word only takes keys while its own tab is selected, so the
+         crossword and sudoku never receive its keystrokes, and it never
+         receives theirs. Shortcuts (Ctrl/Cmd/Alt) and keys typed into the
+         How to play / Stats dialogs are left alone. */
+      if (pfPanel && pfDialogOpen()) {
+        if (event.key === "Escape") pfCloseDialogs();
+        return;
+      }
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const onGameKey = Boolean(event.target && event.target.closest && event.target.closest("[data-wordle-keys]"));
+      if (event.key === "Enter") {
+        /* Enter submits the guess even when an on-screen key still has focus
+           after a click or tap; other buttons and links keep their own Enter. */
+        if (!onGameKey && (tag === "BUTTON" || tag === "A" || tag === "SUMMARY")) return;
+        event.preventDefault();
+        typeWordle("ENTER");
+      }
       else if (event.key === "Backspace") { event.preventDefault(); typeWordle("BACK"); }
+      else if (event.key === " " && onGameKey) { return; }
       else if (/^[a-zA-Z]$/.test(event.key)) { event.preventDefault(); typeWordle(event.key.toUpperCase()); }
     } else if (game === "crossword") {
       if (event.key === "Backspace") {
