@@ -1833,3 +1833,24 @@ a.marquee-cover.mixtape-marquee {
 .mixtape-copy h1.mixtape-title,
 .mixtape-copy h2.mixtape-title,
 .mixtape-copy h3.mixtape-title { margin: 0 0 14px; }
+
+/* Kenny & Kevin's Adventures: big-format 8.5 x 11 edition */
+.cover-obj.kk-cover { aspect-ratio: 8.5 / 11; }
+.marquee-cover.kk-cover { width: 46px; }
+.kk-coming-soon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px dashed #666;
+  background: #f3f3f3;
+  color: #333;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: default;
+}
