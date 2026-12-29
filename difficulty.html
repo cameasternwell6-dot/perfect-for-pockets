@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <title>Difficulty guide · Perfect for Pockets</title>
   <link rel="icon" href="logo/pockets-woven-logo.png">
-  <link rel="stylesheet" href="styles.css?v=20261229c">
+  <link rel="stylesheet" href="styles.css?v=20261229d">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -20,7 +20,7 @@
         <div class="marquee-group">
           <a class="marquee-cover" href="books/shack-life.html"><img src="covers/shack-life.jpg" alt="Cover of Shack Life" width="600" height="900"></a>
           <a class="marquee-cover" href="books/keep-an-eye-out.html"><img src="covers/keep-an-eye-out.jpg" alt="Cover of Keep an Eye Out" width="600" height="900"></a>
-          <a class="marquee-cover" href="books/mixtape-no-83.html"><img src="covers/mixtape-no-83.jpg" alt="Cover of Mixtape: Crosswords" width="800" height="1200"></a>
+          <a class="marquee-cover mixtape-marquee" href="books/mixtape-no-83.html" aria-label="Mixtape: Crosswords — Coming soon"><span class="mixtape-mini-tape" aria-hidden="true"></span><span aria-hidden="true"><strong>Mixtape: Crosswords</strong><small>Coming soon</small></span></a>
           <a class="marquee-cover" href="books/retro-wave-no-81.html"><img src="covers/retro-wave-no-81.jpg" alt="Cover of Retro Wave No. 81" width="600" height="900"></a>
           <a class="marquee-cover" href="books/swirl-200.html"><img src="covers/swirl-200.jpg" alt="Cover of Swirl 200" width="600" height="900"></a>
           <a class="marquee-cover" href="books/grain-rust.html"><img src="covers/grain-rust.jpg" alt="Cover of Grain Rust" width="600" height="900"></a>
@@ -48,7 +48,7 @@
         <div class="marquee-group" aria-hidden="true">
           <a class="marquee-cover" href="books/shack-life.html" tabindex="-1"><img src="covers/shack-life.jpg" alt="" width="600" height="900"></a>
           <a class="marquee-cover" href="books/keep-an-eye-out.html" tabindex="-1"><img src="covers/keep-an-eye-out.jpg" alt="" width="600" height="900"></a>
-          <a class="marquee-cover" href="books/mixtape-no-83.html" tabindex="-1"><img src="covers/mixtape-no-83.jpg" alt="" width="800" height="1200"></a>
+          <a class="marquee-cover mixtape-marquee" href="books/mixtape-no-83.html" tabindex="-1" aria-hidden="true"><span class="mixtape-mini-tape" aria-hidden="true"></span><span aria-hidden="true"><strong>Mixtape: Crosswords</strong><small>Coming soon</small></span></a>
           <a class="marquee-cover" href="books/retro-wave-no-81.html" tabindex="-1"><img src="covers/retro-wave-no-81.jpg" alt="" width="600" height="900"></a>
           <a class="marquee-cover" href="books/swirl-200.html" tabindex="-1"><img src="covers/swirl-200.jpg" alt="" width="600" height="900"></a>
           <a class="marquee-cover" href="books/grain-rust.html" tabindex="-1"><img src="covers/grain-rust.jpg" alt="" width="600" height="900"></a>
@@ -93,11 +93,34 @@
     <div class="prose">
       <p><a href="books/shack-life.html">Shack Life</a> is the beginner sudoku. Gentle classic grids, with a few variant and picture pages.</p>
       <p><a href="books/keep-an-eye-out.html">Keep an Eye Out</a> is the medium sudoku. Classic grids mixed with other shapes.</p>
-      <p><a href="books/mixtape-no-83.html">Mixtape: Crosswords</a> is the music-trivia crossword book on backorder, with Side A and Side B.</p>
+      <p><a href="books/mixtape-no-83.html">Mixtape: Crosswords</a> is a music-trivia crossword book coming soon, with Side A and Side B.</p>
+      <div class="mixtape-inline">
+      <div class="mixtape-card">
+      <div class="mixtape-art" aria-hidden="true">
+        <div class="mixtape-cassette">
+          <div class="mixtape-label">
+            <div class="mixtape-label-top"><span>SIDE A</span><span>SIDE B</span></div>
+            <div class="mixtape-label-name">Music &amp; crosswords</div>
+          </div>
+          <div class="mixtape-window"><span class="mixtape-reel"></span><span class="mixtape-tape"></span><span class="mixtape-reel"></span></div>
+          <div class="mixtape-bottom"><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="mixtape-copy">
+      <span class="badge soon mixtape-badge">Coming soon</span>
+      <h2 class="mixtape-title">Mixtape: Crosswords</h2>
+      <p class="mixtape-desc">Nineties and noughties music trivia crosswords in pocket 4 × 6 size</p>
+      <div class="mixtape-actions">
+      <a class="btn mixtape-updates" href="#footer-signup">Get new release updates</a>
+      <a class="mixtape-more" href="books/mixtape-no-83.html">See Mixtape: Crosswords</a>
+      </div>
+      </div>
+      </div>
+      </div>
     </div>
   </main>
   <footer class="site-foot">
-    <section class="release-signup" aria-labelledby="release-signup-title">
+    <section class="release-signup" id="footer-signup" aria-labelledby="release-signup-title">
       <div class="release-signup-copy">
         <p class="release-eyebrow">Perfect for Pockets</p>
         <h2 id="release-signup-title">Get new release updates</h2>
@@ -132,7 +155,7 @@
     </div>
   </footer>
   <script src="puzzle.js"></script>
-  <script src="site.js"></script>
+  <script src="site.js?v=20261229d"></script>
   <script src="entry-forms.js?v=20261229c"></script>
 </body>
 </html>

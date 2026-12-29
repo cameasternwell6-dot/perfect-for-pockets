@@ -467,12 +467,8 @@
     function recommend() {
       if (state.vibe === "music" || state.level === "words") {
         return {
-          title: "Mixtape: Crosswords",
-          copy: "Side A and Side B music-trivia crosswords. Currently on backorder — new print run loading soon. While you wait, a live pocket book is ready now.",
-          primary: { href: "books/mixtape-no-83.html", label: "See Mixtape: Crosswords" },
-          live: state.level === "medium"
-            ? { href: AMAZON.eye, label: "Buy Keep an Eye Out on Amazon AU" }
-            : { href: AMAZON.shack, label: "Buy Shack Life on Amazon AU" }
+          teaser: true,
+          title: "Mixtape: Crosswords"
         };
       }
       if (state.level === "medium" || state.vibe === "mystery") {
@@ -494,7 +490,7 @@
       if (!state.vibe || !state.level) return;
       const rec = recommend();
       result.hidden = false;
-      result.innerHTML = "<p class=\"eyebrow\">Your pocket book</p><h3>" + rec.title + "</h3><p>" + rec.copy + "</p>" +
+      result.innerHTML = rec.teaser ? "<p class=\"eyebrow\">Your pocket book</p>\n<div class=\"mixtape-card\">\n<div class=\"mixtape-art\" aria-hidden=\"true\">\n  <div class=\"mixtape-cassette\">\n    <div class=\"mixtape-label\">\n      <div class=\"mixtape-label-top\"><span>SIDE A</span><span>SIDE B</span></div>\n      <div class=\"mixtape-label-name\">Music &amp; crosswords</div>\n    </div>\n    <div class=\"mixtape-window\"><span class=\"mixtape-reel\"></span><span class=\"mixtape-tape\"></span><span class=\"mixtape-reel\"></span></div>\n    <div class=\"mixtape-bottom\"><span></span><span></span></div>\n  </div>\n</div>\n<div class=\"mixtape-copy\">\n<span class=\"badge soon mixtape-badge\">Coming soon</span>\n<h3 class=\"mixtape-title\">Mixtape: Crosswords</h3>\n<p class=\"mixtape-desc\">Nineties and noughties music trivia crosswords in pocket 4 \u00d7 6 size</p>\n<div class=\"mixtape-actions\">\n<a class=\"btn mixtape-updates\" href=\"#footer-signup\">Get new release updates</a>\n<a class=\"mixtape-more\" href=\"books/mixtape-no-83.html\">See Mixtape: Crosswords</a>\n</div>\n</div>\n</div>" : "<p class=\"eyebrow\">Your pocket book</p><h3>" + rec.title + "</h3><p>" + rec.copy + "</p>" +
         "<div class=\"hero-actions\"><a class=\"btn\" href=\"" + rec.primary.href + "\">" + rec.primary.label + "</a>" +
         (rec.live ? "<a class=\"btn ghost\" href=\"" + rec.live.href + "\">" + rec.live.label + "</a>" : "") +
         "</div>" +
